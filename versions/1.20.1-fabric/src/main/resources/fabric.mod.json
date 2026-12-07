@@ -8,7 +8,7 @@
   "contact": { "homepage": "${homepage}" },
   "license": "${license}",
   "icon": "assets/sodium_options_api/icon.png",
-  "environment": "*",
+  "environment": "client",
   "entrypoints": {
     "main": ["toni.sodiumoptionsapi.platform.fabric.FabricEntry"],
     "client": ["toni.sodiumoptionsapi.platform.fabric.FabricClientEntry"]
@@ -19,10 +19,8 @@
     "fabricloader": ">=${fabric_loader}",
     "minecraft": "${mc_range}",
     "fabric-api": "*",
-    "java": ">=${java}"
-  },
-  "recommends": {
-    "sodium": "*",
-    "reeses-sodium-options": "*"
+    "java": ">=${java}",
+    "sodium": ">=0.5.11 <0.6.0",
+    "reeses-sodium-options": ">=1.7.2"
   }
 }
