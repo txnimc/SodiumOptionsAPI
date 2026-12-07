@@ -60,6 +60,7 @@ public final class SodiumConfigBridge implements ConfigEntryPoint {
             if (mod.iconTinted()) options.setIcon(mod.icon());
             else options.setNonTintedIcon(mod.icon());
         }
+        if (mod.colorTheme() != null) options.setColorTheme(builder.createColorTheme().setBaseThemeRGB(mod.colorTheme()));
         for (OptionPageBuilder page : mod.pages()) {
             var officialPage = builder.createOptionPage().setName(page.name());
             for (OptionGroupBuilder group : page.groups()) {

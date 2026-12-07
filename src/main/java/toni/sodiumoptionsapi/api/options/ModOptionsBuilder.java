@@ -15,6 +15,7 @@ public final class ModOptionsBuilder {
     private String version;
     private Identifier icon;
     private boolean iconTinted = true;
+    private Integer colorTheme;
     private final List<OptionPageBuilder> pages = new ArrayList<>();
 
     ModOptionsBuilder(String modId) {
@@ -43,6 +44,15 @@ public final class ModOptionsBuilder {
     public ModOptionsBuilder setNonTintedIcon(Identifier texture) {
         this.icon = texture;
         this.iconTinted = false;
+        return this;
+    }
+
+    /**
+     * The color (0xRRGGBB) of this mod's entry and of its pages' highlights in the settings screen (official Sodium).
+     * Without one: Sodium's own.
+     */
+    public ModOptionsBuilder setColorTheme(int rgb) {
+        this.colorTheme = rgb & 0xFFFFFF;
         return this;
     }
 
@@ -97,6 +107,11 @@ public final class ModOptionsBuilder {
 
     public boolean iconTinted() {
         return iconTinted;
+    }
+
+    /** May be null. */
+    public Integer colorTheme() {
+        return colorTheme;
     }
 
     public List<OptionPageBuilder> pages() {
