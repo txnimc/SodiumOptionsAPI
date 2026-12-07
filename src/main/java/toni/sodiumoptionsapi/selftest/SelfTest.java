@@ -15,7 +15,7 @@ import toni.sodiumoptionsapi.api.options.SodiumOptions;
  */
 public final class SelfTest {
     /** In a playtest, or in a dev run started with -Ptestpage (mod.gradle.kts), to look at the page by hand. */
-    public static final boolean ENABLED = toni.sodiumoptionsapi.playtest.Playtest.ACTIVE || Boolean.getBoolean("sodiumoptions.testpage");
+    public static final boolean ENABLED = toni.sodiumoptionsapi.playtest.Playtest.ACTIVE || Boolean.getBoolean("sodium_options_api.testpage");
     /** The mod id the test page is registered under: its own entry in Sodium's mod list. */
     public static final String TEST_MOD = SodiumOptionsAPI.MOD_ID;
 

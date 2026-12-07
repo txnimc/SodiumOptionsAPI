@@ -6,7 +6,7 @@
     "package": "toni.sodiumoptionsapi",
     "class": "SodiumOptionsAPI",
     "name": "Sodium Options API",
-    "id": "sodiumoptions"
+    "id": "sodium_options_api"
   },
   "owned": [
     "buildSrc/**",
@@ -37,7 +37,7 @@
     "buildSrc/src/main/kotlin/McVersions.kt": "b4ef2b12b20fdcaad021",
     "buildSrc/src/main/kotlin/ModBuild.kt": "7f158bc5d9fcb31e34f8",
     "buildSrc/src/main/kotlin/Renames.kt": "1b3dff1a6102d9ecb216",
-    "dev/playtest/README.md": "faaee46a3acd892ab46f",
+    "dev/playtest/README.md": "1db2edc7cd2182b0ac22",
     "dev/playtest/playtest.py": "3c26d61e3f1cc8e77a63",
     "dev/stubs/README.md": "d30bb882d885412b6893",
     "gradle/gradle-daemon-jvm.properties": "1295d2fe57e7785b1a0b",

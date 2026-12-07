@@ -14,12 +14,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Minecraft.class)
 public abstract class MinecraftMixin {
     @Inject(method = "tick", at = @At("TAIL"))
-    private void sodiumoptions$tick(CallbackInfo ci) {
+    private void sodium_options_api$tick(CallbackInfo ci) {
         if (Playtest.ACTIVE) Playtest.onTick((Minecraft) (Object) this);
     }
 
     @Inject(method = "runTick", at = @At("TAIL"))
-    private void sodiumoptions$frame(boolean advanceGameTime, CallbackInfo ci) {
+    private void sodium_options_api$frame(boolean advanceGameTime, CallbackInfo ci) {
         if (Playtest.ACTIVE) Playtest.onFrame((Minecraft) (Object) this);
     }
 }

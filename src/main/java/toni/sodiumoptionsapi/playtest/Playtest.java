@@ -267,7 +267,7 @@ public final class Playtest {
         return out;
     }
 
-    /** A key binding by name: `key.jump`, `jump`, or the last part of a mod's `key.sodiumoptions.something`. */
+    /** A key binding by name: `key.jump`, `jump`, or the last part of a mod's `key.sodium_options_api.something`. */
     private static KeyMapping key(Minecraft mc, String name) {
         String n = name.toLowerCase(Locale.ROOT);
         for (KeyMapping k : mc.options.keyMappings) {

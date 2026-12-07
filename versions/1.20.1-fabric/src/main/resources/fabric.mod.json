@@ -7,13 +7,13 @@
   "authors": ["${author}"],
   "contact": { "homepage": "${homepage}" },
   "license": "${license}",
-  "icon": "assets/sodiumoptions/icon.png",
+  "icon": "assets/sodium_options_api/icon.png",
   "environment": "*",
   "entrypoints": {
     "main": ["toni.sodiumoptionsapi.platform.fabric.FabricEntry"],
     "client": ["toni.sodiumoptionsapi.platform.fabric.FabricClientEntry"]
   },
-  "mixins": ["sodiumoptions.mixins.json"],
+  "mixins": ["sodium_options_api.mixins.json"],
   "custom": { "modmenu": { "badges": ["library"] } },
   "depends": {
     "fabricloader": ">=${fabric_loader}",

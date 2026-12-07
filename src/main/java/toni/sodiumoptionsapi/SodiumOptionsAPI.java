@@ -10,7 +10,7 @@ import org.slf4j.LoggerFactory;
  * a dedicated server. Keep loader-specific code out of here: ask {@link Platform#get()} for what differs.
  */
 public final class SodiumOptionsAPI {
-    public static final String MOD_ID = "sodiumoptions";
+    public static final String MOD_ID = "sodium_options_api";
     public static final String NAME = "Sodium Options API";
     public static final Logger LOG = LoggerFactory.getLogger(NAME);
 

@@ -77,7 +77,7 @@ public class ReesesVideoOptionsScreenMixin  {
     @Shadow @Final private static AtomicReference<Component> tabFrameSelectedTab;
 
     @Unique
-    private static final ResourceLocation LOGO_LOCATION =  new ResourceLocation  ("sodiumoptions", "textures/sodiumoptions/gui/logo_transparent.png");
+    private static final ResourceLocation LOGO_LOCATION =  new ResourceLocation  ("sodium_options_api", "textures/sodium_options_api/gui/logo_transparent.png");
 
     @Unique
     private Dim2i sodiumOptionsAPI$logoDim;

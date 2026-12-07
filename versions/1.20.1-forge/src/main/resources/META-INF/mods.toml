@@ -9,7 +9,7 @@ version = "${version}"
 displayName = "${name}"
 authors = "${author}"
 displayURL = "${homepage}"
-logoFile = "assets/sodiumoptions/icon.png"
+logoFile = "assets/sodium_options_api/icon.png"
 description = '''${description}'''
 # A client-only or server-only mod doesn't have to match the other side's version
 displayTest = "IGNORE_ALL_VERSION"
