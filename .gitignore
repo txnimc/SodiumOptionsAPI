@@ -1,46 +1,26 @@
-# gradle
-
 .gradle/
 build/
+buildSrc/.gradle/
+buildSrc/build/
+versions/*/build/
+versions/*/run/
+dist/
+dev/playtest/out/
+.kotlin/
+.idea/
+*.iml
+.vscode/
+__pycache__/
+*.hprof
+/run/
 out/
-classes/
+.DS_Store
+Thumbs.db
+# release jars copied here for local use
+/libs/
 
-# eclipse
-
-*.launch
-
-# idea
+# wiki
 node_modules/
 wiki/node_modules/
 wiki/.vitepress/cache/
 wiki/.vitepress/dist/
-
-
-
-.idea/
-*.iml
-*.ipr
-*.iws
-
-# vscode
-
-.settings/
-.vscode/
-bin/
-.classpath
-.project
-
-# macos
-
-*.DS_Store
-
-# fabric
-
-run/
-
-# java
-
-hs_err_*.log
-replay_*.log
-*.hprof
-*.jfr

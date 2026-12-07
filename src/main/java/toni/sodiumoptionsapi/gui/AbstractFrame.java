@@ -1,6 +1,5 @@
 package toni.sodiumoptionsapi.gui;
 
-
 import com.mojang.blaze3d.systems.RenderSystem;
 
 import net.minecraft.client.Minecraft;
@@ -17,15 +16,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-#if AFTER_21_1
-import net.caffeinemc.mods.sodium.client.gui.options.control.ControlElement;
-import net.caffeinemc.mods.sodium.client.gui.widgets.AbstractWidget;
-import net.caffeinemc.mods.sodium.client.util.Dim2i;
-#else
 import me.jellysquid.mods.sodium.client.gui.options.control.ControlElement;
 import me.jellysquid.mods.sodium.client.gui.widgets.AbstractWidget;
 import me.jellysquid.mods.sodium.client.util.Dim2i;
-#endif
 
 public abstract class AbstractFrame extends AbstractWidget implements ContainerEventHandler {
     protected Dim2i dim;

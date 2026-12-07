@@ -3,7 +3,6 @@ package toni.sodiumoptionsapi.mixin.sodium;
 import com.google.common.collect.Multimap;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.TextureFormat;
 import net.caffeinemc.mods.sodium.api.util.ColorARGB;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -34,60 +33,60 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
-#if FORGE
-import org.embeddedt.embeddium.client.gui.options.OptionIdentifier;
-import org.embeddedt.embeddium.gui.EmbeddiumVideoOptionsScreen;
-import org.embeddedt.embeddium.gui.frame.AbstractFrame;
-import org.embeddedt.embeddium.gui.frame.BasicFrame;
-import org.embeddedt.embeddium.gui.frame.components.SearchTextFieldComponent;
-import org.embeddedt.embeddium.gui.frame.tab.Tab;
-import org.embeddedt.embeddium.render.ShaderModBridge;
-#else
+//? fabric {
 import me.flashyreese.mods.reeses_sodium_options.client.gui.SodiumVideoOptionsScreen;
 import me.flashyreese.mods.reeses_sodium_options.client.gui.frame.AbstractFrame;
 import me.flashyreese.mods.reeses_sodium_options.client.gui.frame.BasicFrame;
 import me.flashyreese.mods.reeses_sodium_options.client.gui.frame.components.SearchTextFieldComponent;
 import me.flashyreese.mods.reeses_sodium_options.client.gui.frame.tab.Tab;
 import me.flashyreese.mods.reeses_sodium_options.compat.IrisCompat;
-#endif
+//?}
+//? forge {
+/*import org.embeddedt.embeddium.client.gui.options.OptionIdentifier;
+import org.embeddedt.embeddium.gui.EmbeddiumVideoOptionsScreen;
+import org.embeddedt.embeddium.gui.frame.AbstractFrame;
+import org.embeddedt.embeddium.gui.frame.BasicFrame;
+import org.embeddedt.embeddium.gui.frame.components.SearchTextFieldComponent;
+import org.embeddedt.embeddium.gui.frame.tab.Tab;
+import org.embeddedt.embeddium.render.ShaderModBridge;
+*///?}
 
-#if AFTER_21_1
-import net.caffeinemc.mods.sodium.client.gui.options.OptionPage;
-import net.caffeinemc.mods.sodium.client.gui.widgets.AbstractWidget;
-import net.caffeinemc.mods.sodium.client.util.Dim2i;
-#else
 import me.jellysquid.mods.sodium.client.gui.options.OptionPage;
 import me.jellysquid.mods.sodium.client.gui.widgets.AbstractWidget;
 import me.jellysquid.mods.sodium.client.util.Dim2i;
-#endif
 
-@Mixin(#if FORGE EmbeddiumVideoOptionsScreen.class #else SodiumVideoOptionsScreen.class #endif )
+//? fabric {
+@Mixin( SodiumVideoOptionsScreen.class  )
+//?}
+//? forge {
+/*@Mixin( EmbeddiumVideoOptionsScreen.class  )
+*///?}
 public class ReesesVideoOptionsScreenMixin  {
 
-    #if FORGE
-    @Shadow @Final private AtomicReference<Integer> tabFrameScrollBarOffset;
-    @Shadow @Final private AtomicReference<Integer> optionPageScrollBarOffset;
-    #else
+//? fabric {
     @Shadow @Final private static AtomicReference<Integer> tabFrameScrollBarOffset;
     @Shadow @Final private static AtomicReference<Integer> optionPageScrollBarOffset;
-    #endif
+//?}
+//? forge {
+/*    @Shadow @Final private AtomicReference<Integer> tabFrameScrollBarOffset;
+    @Shadow @Final private AtomicReference<Integer> optionPageScrollBarOffset;
+*///?}
 
     @Shadow @Final private List<OptionPage> pages;
     @Shadow private SearchTextFieldComponent searchTextField;
     @Shadow @Final private static AtomicReference<Component> tabFrameSelectedTab;
 
     @Unique
-    private static final ResourceLocation LOGO_LOCATION = #if AFTER_21_1 ResourceLocation.fromNamespaceAndPath #else new ResourceLocation #endif ("sodiumoptionsapi", "textures/sodiumoptionsapi/gui/logo_transparent.png");
+    private static final ResourceLocation LOGO_LOCATION =  new ResourceLocation  ("sodiumoptions", "textures/sodiumoptions/gui/logo_transparent.png");
 
     @Unique
     private Dim2i sodiumOptionsAPI$logoDim;
 
-
     @Inject(method = "<init>", at = @At("RETURN"))
     private void inject$registerTextures(Screen prev, List pages, CallbackInfo ci) {
-        #if mc < 215
-        Minecraft.getInstance().getTextureManager().register(LOGO_LOCATION, new SimpleTexture(SodiumOptionsAPI.LOGO_LOCATION));
-        #endif
+
+        Minecraft.getInstance().getTextureManager().register(LOGO_LOCATION, new SimpleTexture(LOGO_LOCATION));
+
     }
 
     @Inject(method = "parentFrameBuilder", at = @At(value = "RETURN"), remap = false)
@@ -98,46 +97,40 @@ public class ReesesVideoOptionsScreenMixin  {
 
     @Inject(method = "render", at = @At("RETURN"))
     private void onRender(GuiGraphics gfx, int mouseX, int mouseY, float delta, CallbackInfo ci) {
-        #if !FORGE
+
+//? fabric {
         //System.out.println("onreounder");
-        var ths = (#if FORGE EmbeddiumVideoOptionsScreen #else SodiumVideoOptionsScreen #endif) (Object) this;
+        var ths = ( SodiumVideoOptionsScreen ) (Object) this;
 
         var color = ColorARGB.pack(115,197,95);
         //ths.renderBackground(gfx, mouseX, mouseY, delta);
-        #if mc < 214
-        gfx.setColor((float) ColorARGB.unpackRed(color) / 255.0F, (float)ColorARGB.unpackGreen(color) / 255.0F, (float)ColorARGB.unpackBlue(color) / 255.0F, 0.8F);
-        #endif
 
-        #if mc < 215
+        gfx.setColor((float) ColorARGB.unpackRed(color) / 255.0F, (float)ColorARGB.unpackGreen(color) / 255.0F, (float)ColorARGB.unpackBlue(color) / 255.0F, 0.8F);
+
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
         RenderSystem.enableBlend();
         RenderSystem.blendFunc(770, 1);
 
-        #if mc >= 214
-        gfx.blit(RenderType::guiTextured, LOGO_LOCATION, this.sodiumOptionsAPI$logoDim.x(), this.sodiumOptionsAPI$logoDim.y(), this.sodiumOptionsAPI$logoDim.width(), this.sodiumOptionsAPI$logoDim.height(), 0, 0, 256, 256, 256, 256, ColorARGB.pack(115,197,95, 204));
-        #else
         gfx.blit(LOGO_LOCATION, this.sodiumOptionsAPI$logoDim.x(), this.sodiumOptionsAPI$logoDim.y(), this.sodiumOptionsAPI$logoDim.width(), this.sodiumOptionsAPI$logoDim.height(), 0.0F, 0.0F, 256, 256, 256, 256);
-        #endif
 
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableBlend();
         RenderSystem.depthMask(true);
         RenderSystem.enableDepthTest();
-        #endif
 
-        #if mc < 214
         gfx.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-        #endif
 
-        #endif
+//?}
     }
 
-    #if FORGE
-    @Redirect(method = "parentBasicFrameBuilder", at = @At(value = "INVOKE", ordinal = 2, target = "Lorg/embeddedt/embeddium/gui/frame/BasicFrame$Builder;addChild(Ljava/util/function/Function;)Lorg/embeddedt/embeddium/gui/frame/BasicFrame$Builder;"), remap = false)
-    #else
-    @Redirect(method = "parentBasicFrameBuilder", at = @At(value = "INVOKE", ordinal = #if mc >= 211 0 #else 2 #endif, target = "Lme/flashyreese/mods/reeses_sodium_options/client/gui/frame/BasicFrame$Builder;addChild(Ljava/util/function/Function;)Lme/flashyreese/mods/reeses_sodium_options/client/gui/frame/BasicFrame$Builder;"), remap = false)
-    #endif
+//? fabric {
+    @Redirect(method = "parentBasicFrameBuilder", at = @At(value = "INVOKE", ordinal =  2 , target = "Lme/flashyreese/mods/reeses_sodium_options/client/gui/frame/BasicFrame$Builder;addChild(Ljava/util/function/Function;)Lme/flashyreese/mods/reeses_sodium_options/client/gui/frame/BasicFrame$Builder;"), remap = false)
+//?}
+//? forge {
+/*    @Redirect(method = "parentBasicFrameBuilder", at = @At(value = "INVOKE", ordinal = 2, target = "Lorg/embeddedt/embeddium/gui/frame/BasicFrame$Builder;addChild(Ljava/util/function/Function;)Lorg/embeddedt/embeddium/gui/frame/BasicFrame$Builder;"), remap = false)
+*///?}
+
     private BasicFrame.Builder tabFrameBuilder(BasicFrame.Builder instance, Function<Dim2i, AbstractWidget> function, @Local(ordinal = 1, argsOnly = true) Dim2i tabFrameDim) {
         instance.addChild((parentDim) -> SodiumOptionsTabFrame.createBuilder()
                 .setDimension(tabFrameDim)
@@ -147,12 +140,22 @@ public class ReesesVideoOptionsScreenMixin  {
                 .addTabs(tabs -> this.pages
                         .stream()
                         .filter(this::sodiumOptionsAPI$isSodiumTab)
-                        .forEach(page -> tabs.put(((IOptionGroupIdAccessor)page).sodiumOptionsAPI$getId().getModId(), #if AFTER_21_1 Tab.builder() #else Tab.createBuilder() #endif.from(page, #if FORGE (option) -> true, #endif optionPageScrollBarOffset)))                )
+//? fabric {
+                        .forEach(page -> tabs.put(((IOptionGroupIdAccessor)page).sodiumOptionsAPI$getId().getModId(),  Tab.createBuilder() .from(page,  optionPageScrollBarOffset)))                )
+//?}
+//? forge {
+/*                        .forEach(page -> tabs.put(((IOptionGroupIdAccessor)page).sodiumOptionsAPI$getId().getModId(),  Tab.createBuilder() .from(page,  (option) -> true,  optionPageScrollBarOffset)))                )
+*///?}
                 .addTabs(this::sodiumOptionsAPI$createShaderPackButton)
                 .addTabs(tabs -> this.pages
                         .stream()
                         .filter((tab) -> !sodiumOptionsAPI$isSodiumTab(tab))
-                        .forEach(page -> tabs.put(((IOptionGroupIdAccessor)page).sodiumOptionsAPI$getId().getModId(), #if AFTER_21_1 Tab.builder() #else Tab.createBuilder() #endif.from(page, #if FORGE (option) -> true, #endif optionPageScrollBarOffset)))                )
+//? fabric {
+                        .forEach(page -> tabs.put(((IOptionGroupIdAccessor)page).sodiumOptionsAPI$getId().getModId(),  Tab.createBuilder() .from(page,  optionPageScrollBarOffset)))                )
+//?}
+//? forge {
+/*                        .forEach(page -> tabs.put(((IOptionGroupIdAccessor)page).sodiumOptionsAPI$getId().getModId(),  Tab.createBuilder() .from(page,  (option) -> true,  optionPageScrollBarOffset)))                )
+*///?}
                 .onSetTab(() -> {
                     optionPageScrollBarOffset.set(0);
                 })
@@ -171,19 +174,24 @@ public class ReesesVideoOptionsScreenMixin  {
 
     @Unique
     private void sodiumOptionsAPI$createShaderPackButton(Multimap<String, Tab<?>> tabs) {
-        #if FORGE
-        var iris = ShaderModBridge.isShaderModPresent();
-        #else
+
+//? fabric {
         var iris = IrisCompat.isIrisPresent();
-        #endif
+//?}
+//? forge {
+/*        var iris = ShaderModBridge.isShaderModPresent();
+*///?}
 
         if (iris) {
             String shaderModId = (String) Stream.of("oculus", "iris").filter(PlatformUtil::modPresent).findFirst().orElse("iris");
 
-            #if FORGE
                 var builder = Tab.createBuilder()
                         .setTitle(Component.translatable("options.iris.shaderPackSelection"))
-                        .setFrameFunction(this::sodiumOptionsAPI$getFrame)
+//? fabric {
+                        .setFrameFunction(this::sodiumOptionsAPI$getFrame);
+//?}
+//? forge {
+/*                        .setFrameFunction(this::sodiumOptionsAPI$getFrame)
                         .setId(OptionIdentifier.create("iris", "shader_packs"))
                         .setOnSelectFunction(() -> {
                             if(ShaderModBridge.openShaderScreen((Screen) (Object) this) instanceof Screen screen) {
@@ -191,17 +199,7 @@ public class ReesesVideoOptionsScreenMixin  {
                             }
                             return false;
                         });
-            #else
-                #if AFTER_21_1
-                var builder = Tab.builder()
-                    .withTitle(Component.translatable("options.iris.shaderPackSelection"))
-                    .withFrameFunction(this::sodiumOptionsAPI$getFrame);
-                #else
-                var builder = Tab.createBuilder()
-                        .setTitle(Component.translatable("options.iris.shaderPackSelection"))
-                        .setFrameFunction(this::sodiumOptionsAPI$getFrame);
-                #endif
-            #endif
+*///?}
 
             tabs.put(shaderModId, builder.build());
         }

@@ -1,0 +1,4 @@
+[
+  {"regex": "\\bIdentifier\\b", "to": "ResourceLocation", "when": "<1.21.11"},
+  {"from": "Minecraft.getInstance().gui.setScreen(", "to": "Minecraft.getInstance().setScreen(", "when": "<26.3"}
+]

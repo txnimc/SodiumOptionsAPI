@@ -5,11 +5,7 @@ import net.fabricmc.fabric.api.event.EventFactory;
 
 import java.util.List;
 
-#if AFTER_21_1
-import net.caffeinemc.mods.sodium.client.gui.options.Option;
-#else
 import me.jellysquid.mods.sodium.client.gui.options.Option;
-#endif
 
 public interface OptionGroupConstruction {
     Event<OptionGroupConstruction> EVENT = EventFactory.createArrayBacked(OptionGroupConstruction.class, (listeners) -> (id, options) -> {

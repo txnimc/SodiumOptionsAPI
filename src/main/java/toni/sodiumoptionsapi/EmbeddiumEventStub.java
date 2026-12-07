@@ -1,7 +1,7 @@
 package toni.sodiumoptionsapi;
 
-#if FORGE
-import me.jellysquid.mods.sodium.client.gui.options.OptionGroup;
+//? forge {
+/*import me.jellysquid.mods.sodium.client.gui.options.OptionGroup;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -24,4 +24,5 @@ public class EmbeddiumEventStub {
         }
     }
 }
-#endif
+
+*///?}

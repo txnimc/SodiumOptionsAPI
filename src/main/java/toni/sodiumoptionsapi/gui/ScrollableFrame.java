@@ -1,24 +1,19 @@
 package toni.sodiumoptionsapi.gui;
 
-
 import net.minecraft.client.gui.GuiGraphics;
 
 import java.util.concurrent.atomic.AtomicReference;
 
-#if FORGE
-import org.embeddedt.embeddium.gui.frame.components.ScrollBarComponent;
-#else
+//? fabric {
 import me.flashyreese.mods.reeses_sodium_options.client.gui.Dim2iExtended;
 import me.flashyreese.mods.reeses_sodium_options.client.gui.frame.components.ScrollBarComponent;
-#endif
+//?}
+//? forge {
+/*import org.embeddedt.embeddium.gui.frame.components.ScrollBarComponent;
+*///?}
 
-#if AFTER_21_1
-import net.caffeinemc.mods.sodium.client.gui.options.control.ControlElement;
-import net.caffeinemc.mods.sodium.client.util.Dim2i;
-#else
 import me.jellysquid.mods.sodium.client.gui.options.control.ControlElement;
 import me.jellysquid.mods.sodium.client.util.Dim2i;
-#endif
 
 public class ScrollableFrame extends AbstractFrame {
 
@@ -46,7 +41,12 @@ public class ScrollableFrame extends AbstractFrame {
     public void setupFrame(AtomicReference<Integer> verticalScrollBarOffset, AtomicReference<Integer> horizontalScrollBarOffset) {
         int maxWidth = 0;
         int maxHeight = 0;
-        if (!(#if !FORGE (Dim2iExtended) (Object) #endif this.dim).canFitDimension(this.frame.dim)) {
+//? fabric {
+        if (!( (Dim2iExtended) (Object)  this.dim).canFitDimension(this.frame.dim)) {
+//?}
+//? forge {
+/*        if (!( this.dim).canFitDimension(this.frame.dim)) {
+*///?}
 
             if (this.dim.getLimitX() < this.frame.dim.getLimitX()) {
                 int value = this.frame.dim.x() - this.dim.x() + this.frame.dim.width();
@@ -80,13 +80,13 @@ public class ScrollableFrame extends AbstractFrame {
         }
 
         if (this.canScrollHorizontal) {
-            this.horizontalScrollBar = new ScrollBarComponent(new Dim2i(this.viewPortDimension.x(), this.viewPortDimension.getLimitY() + 1, this.viewPortDimension.width(), 10), ScrollBarComponent. #if AFTER_21_1 ScrollDirection #else Mode #endif .HORIZONTAL, this.frame.dim.width(), this.viewPortDimension.width(), offset -> {
+            this.horizontalScrollBar = new ScrollBarComponent(new Dim2i(this.viewPortDimension.x(), this.viewPortDimension.getLimitY() + 1, this.viewPortDimension.width(), 10), ScrollBarComponent.  Mode  .HORIZONTAL, this.frame.dim.width(), this.viewPortDimension.width(), offset -> {
                 horizontalScrollBarOffset.set(offset);
             });
             this.horizontalScrollBar.setOffset(horizontalScrollBarOffset.get());
         }
         if (this.canScrollVertical) {
-            this.verticalScrollBar = new ScrollBarComponent(new Dim2i(this.viewPortDimension.getLimitX() + 1, this.viewPortDimension.y(), 8, this.viewPortDimension.height()), ScrollBarComponent. #if AFTER_21_1 ScrollDirection #else Mode #endif .VERTICAL, this.frame.dim.height(), this.viewPortDimension.height(), offset -> {
+            this.verticalScrollBar = new ScrollBarComponent(new Dim2i(this.viewPortDimension.getLimitX() + 1, this.viewPortDimension.y(), 8, this.viewPortDimension.height()), ScrollBarComponent.  Mode  .VERTICAL, this.frame.dim.height(), this.viewPortDimension.height(), offset -> {
                 verticalScrollBarOffset.set(offset);
             }, this.viewPortDimension);
             this.verticalScrollBar.setOffset(verticalScrollBarOffset.get());
@@ -108,19 +108,15 @@ public class ScrollableFrame extends AbstractFrame {
         this.controlElements.clear();
 
         if (this.canScrollHorizontal) {
-            #if AFTER_21_1
-            this.verticalScrollBar.updateThumbLocation();
-            #else
+
             this.verticalScrollBar.updateThumbPosition();
-            #endif
+
         }
 
         if (this.canScrollVertical) {
-            #if AFTER_21_1
-            this.verticalScrollBar.updateThumbLocation();
-            #else
+
             this.verticalScrollBar.updateThumbPosition();
-            #endif
+
         }
 
         this.frame.buildFrame();
@@ -160,7 +156,6 @@ public class ScrollableFrame extends AbstractFrame {
             return coord + (component.getOffset() * (negate ? -1 : 1));
         }
     }
-
 
     @Override
     public void render(GuiGraphics drawContext, int mouseX, int mouseY, float delta) {
@@ -203,18 +198,10 @@ public class ScrollableFrame extends AbstractFrame {
         return (this.canScrollHorizontal && this.horizontalScrollBar.mouseReleased(mouseX, mouseY, button)) || (this.canScrollVertical && this.verticalScrollBar.mouseReleased(mouseX, mouseY, button)) || super.mouseReleased(applyOffset(this.horizontalScrollBar, mouseX, false), applyOffset(this.verticalScrollBar, mouseY, false), button);
     }
 
-    #if AFTER_21_1
-    @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double verticalAmount) {
-        return (this.canScrollHorizontal && this.horizontalScrollBar.mouseScrolled(mouseX, mouseY, scrollX, verticalAmount)) || (this.canScrollVertical && this.verticalScrollBar.mouseScrolled(mouseX, mouseY, scrollX, verticalAmount)) || super.mouseScrolled(applyOffset(this.horizontalScrollBar, mouseX, false), applyOffset(this.verticalScrollBar, mouseY, false), scrollX, verticalAmount);
-    }
-    #else
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX) {
         return (this.canScrollHorizontal && this.horizontalScrollBar.mouseScrolled(mouseX, mouseY, scrollX)) || (this.canScrollVertical && this.verticalScrollBar.mouseScrolled(mouseX, mouseY, scrollX)) || super.mouseScrolled(applyOffset(this.horizontalScrollBar, mouseX, false), applyOffset(this.verticalScrollBar, mouseY, false), scrollX);
     }
-    #endif
-
 
     public static class Builder {
         private boolean renderOutline = false;

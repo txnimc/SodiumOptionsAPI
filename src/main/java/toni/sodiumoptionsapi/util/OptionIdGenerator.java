@@ -10,18 +10,13 @@ import java.util.stream.Stream;
 
 import toni.sodiumoptionsapi.api.OptionIdentifier;
 
-#if NEO
-import net.neoforged.fml.ModList;
-#endif
-
-#if FORGE
-import net.minecraftforge.fml.ModList;
-#endif
-
-#if FABRIC
+//? fabric {
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.metadata.ModOrigin;
-#endif
+//?}
+//? forge {
+/*import net.minecraftforge.fml.ModList;
+*///?}
 
 public class OptionIdGenerator {
     private static final List<String> BLACKLISTED_PREFIXES = List.of(
@@ -30,7 +25,9 @@ public class OptionIdGenerator {
         "me.jellysquid.mods.sodium",
         "org.embeddedt.embeddium",
         "net.minecraft",
-        "net.neoforged"
+        "net.neoforged",
+        // the loader is under every stack and is never the owner of a page (it matched in dev runs)
+        "net.fabricmc."
     );
 
     private static final List<String> BLACKLISTED_PACKAGES = List.of(
@@ -66,29 +63,32 @@ public class OptionIdGenerator {
     private static final Map<Path, String> MOD_ID_FROM_URL_CACHE = new HashMap<>();
 
     static {
-        #if FABRIC
+
+//? fabric {
         for(var info : FabricLoader.getInstance().getAllMods()) {
             var origin = info.getOrigin();
             if(origin.getKind() == ModOrigin.Kind.PATH) {
                 for(Path rootPath : origin.getPaths()) {
                     MOD_ID_FROM_URL_CACHE.put(rootPath, info.getMetadata().getId());
                 }
-            }
-        }
-        #else
-        for(var info : ModList.get().getModFiles()) {
+//?}
+//? forge {
+/*        for(var info : ModList.get().getModFiles()) {
             if(info.getMods().isEmpty()) {
                 continue;
+*///?}
             }
-            Path rootPath;
+//? forge {
+/*            Path rootPath;
             try {
                 rootPath = info.getFile().findResource("/");
             } catch(Throwable e) {
                 continue;
             }
             MOD_ID_FROM_URL_CACHE.put(rootPath, info.getMods().get(0).getModId());
+*///?}
         }
-        #endif
+
     }
 
     public static <T> OptionIdentifier<T> generateId(String path) {

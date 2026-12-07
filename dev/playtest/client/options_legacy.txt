@@ -1,0 +1,43 @@
+# The Options API end to end on 1.20.1 (Sodium 0.5 + Reese's Sodium Options on Fabric, Embeddium on Forge): the same
+# test page as options.txt (src/.../selftest/SelfTest.java) is built as old-style option pages, and changing its
+# options through the old option objects (selftest/LegacyChecks) reaches the bindings. No --no-dev-mods.
+
+hud off
+cmd gamemode creative @a
+wait 40
+java mod_loaded
+java options_page
+java state_is fancy=true
+java state_is quality=FANCY
+java state_is distance=8
+
+java options_open
+wait 10
+shot page_1_defaults
+close
+wait 5
+
+# each kind of option, changed and applied like the Apply button
+java options_set distance 12
+java state_is distance=12
+java options_set quality FAST
+java state_is quality=FAST
+java options_allowed quality FAST FANCY
+java options_set extras true
+java state_is extras=true
+
+# the enabled provider: Quality and Distance grey out while Fancy is off
+java options_enabled quality true
+java options_set fancy false
+java state_is fancy=false
+java options_enabled quality false
+java options_enabled distance false
+java options_enabled extras true
+
+java options_open
+wait 10
+shot page_2_changed
+close
+wait 5
+
+logged director_ran /\[playtest\] finished/

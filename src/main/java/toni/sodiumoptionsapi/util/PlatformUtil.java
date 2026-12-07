@@ -1,20 +1,21 @@
 package toni.sodiumoptionsapi.util;
 
-#if FABRIC
+//? fabric {
 import net.fabricmc.loader.api.FabricLoader;
-#elif FORGE
-import net.minecraftforge.fml.loading.FMLLoader;
-#else
-import net.neoforged.fml.loading.FMLLoader;
-#endif
-
+//?}
+//? forge {
+/*import net.minecraftforge.fml.loading.FMLLoader;
+*///?}
 
 public class PlatformUtil {
     public static boolean modPresent(String modid) {
-        #if FABRIC
+
+//? fabric {
         return FabricLoader.getInstance().isModLoaded(modid);
-        #else
-        return FMLLoader.getLoadingModList().getModFileById(modid) != null;
-        #endif
+//?}
+//? forge {
+/*        return FMLLoader.getLoadingModList().getModFileById(modid) != null;
+*///?}
+
     }
 }

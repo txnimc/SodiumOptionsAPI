@@ -20,18 +20,18 @@ import toni.sodiumoptionsapi.util.OptionIdGenerator;
 import java.util.ArrayList;
 import java.util.List;
 
-#if AFTER_21_1
-import net.caffeinemc.mods.sodium.client.gui.options.OptionGroup;
-import net.caffeinemc.mods.sodium.client.gui.options.OptionPage;
-#else
 import me.jellysquid.mods.sodium.client.gui.options.OptionGroup;
 import me.jellysquid.mods.sodium.client.gui.options.OptionPage;
-#endif
 
 @Mixin(OptionPage.class)
 public class OptionPageMixin implements IOptionGroupIdAccessor {
     @Unique
-    private static final OptionIdentifier<Void> sodiumOptionsAPI$DEFAULT_ID = OptionIdentifier.create(#if FORGE "embeddium" #else "sodium" #endif, "empty");
+//? fabric {
+    private static final OptionIdentifier<Void> sodiumOptionsAPI$DEFAULT_ID = OptionIdentifier.create( "sodium" , "empty");
+//?}
+//? forge {
+/*    private static final OptionIdentifier<Void> sodiumOptionsAPI$DEFAULT_ID = OptionIdentifier.create( "embeddium" , "empty");
+*///?}
 
     @Unique
     private OptionIdentifier<Void> sodiumOptionsAPI$id;
@@ -40,19 +40,17 @@ public class OptionPageMixin implements IOptionGroupIdAccessor {
     @Shadow @Final private ImmutableList<OptionGroup> groups;
     @Shadow @Final private Component name;
 
-    #if FORGE
-    @Inject(method = "<init>(Lorg/embeddedt/embeddium/client/gui/options/OptionIdentifier;Lnet/minecraft/network/chat/Component;Lcom/google/common/collect/ImmutableList;)V", at = @At(value = "RETURN"))
-    public void onInit(org.embeddedt.embeddium.client.gui.options.OptionIdentifier id, Component name, ImmutableList groups, CallbackInfo ci) {
-        sodiumOptionsAPI$id = sodiumOptionsAPI$tryMakeId(name);
-    }
-    #else
+//? fabric {
     @Inject(method = "<init>", at = @At(value = "INVOKE", target = "Lcom/google/common/collect/ImmutableList;builder()Lcom/google/common/collect/ImmutableList$Builder;"))
     public void onInit(Component name, ImmutableList<OptionGroup> groups, CallbackInfo ci) {
         this.groups = sodiumOptionsAPI$collectExtraGroups(groups);
+//?}
+//? forge {
+/*    @Inject(method = "<init>(Lorg/embeddedt/embeddium/client/gui/options/OptionIdentifier;Lnet/minecraft/network/chat/Component;Lcom/google/common/collect/ImmutableList;)V", at = @At(value = "RETURN"))
+    public void onInit(org.embeddedt.embeddium.client.gui.options.OptionIdentifier id, Component name, ImmutableList groups, CallbackInfo ci) {
+*///?}
         sodiumOptionsAPI$id = sodiumOptionsAPI$tryMakeId(name);
     }
-    #endif
-
 
     @Unique
     private ImmutableList<OptionGroup> sodiumOptionsAPI$collectExtraGroups(ImmutableList<OptionGroup> groups) {

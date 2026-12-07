@@ -11,13 +11,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.List;
 import toni.sodiumoptionsapi.api.OptionGUIConstruction;
 
-#if AFTER_21_1
-import net.caffeinemc.mods.sodium.client.gui.SodiumOptionsGUI;
-import net.caffeinemc.mods.sodium.client.gui.options.OptionPage;
-#else
 import me.jellysquid.mods.sodium.client.gui.SodiumOptionsGUI;
 import me.jellysquid.mods.sodium.client.gui.options.OptionPage;
-#endif
 
 @Mixin(value = SodiumOptionsGUI.class, remap = false, priority = 100)
 public class SodiumOptionsGuiMixin {

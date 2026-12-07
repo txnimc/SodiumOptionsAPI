@@ -1,0 +1,121 @@
+package toni.sodiumoptionsapi.selftest;
+
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.atomic.AtomicReference;
+import me.jellysquid.mods.sodium.client.gui.SodiumOptionsGUI;
+import me.jellysquid.mods.sodium.client.gui.options.Option;
+import me.jellysquid.mods.sodium.client.gui.options.OptionGroup;
+import me.jellysquid.mods.sodium.client.gui.options.OptionPage;
+import me.jellysquid.mods.sodium.client.gui.options.control.CyclingControl;
+import net.minecraft.client.Minecraft;
+import toni.sodiumoptionsapi.api.OptionGUIConstruction;
+import toni.sodiumoptionsapi.impl.legacy.LegacyOptionsBridge;
+import toni.sodiumoptionsapi.playtest.PlaytestChecks;
+import toni.sodiumoptionsapi.util.IOptionGroupIdAccessor;
+
+/**
+ * Minecraft 1.20.1 only (left out of newer targets, see mod.gradle.kts). Playtest checks for Sodium 0.5 / Embeddium
+ * (dev/playtest/client/options_legacy.txt): the same names as SodiumChecks, going through the old option objects the
+ * way the old screen does. Every check builds the pages again, like opening the screen.
+ */
+public final class LegacyChecks {
+    private LegacyChecks() {
+    }
+
+    private static OptionPage build() {
+        OptionGUIConstruction.EVENT.invoker().onGroupConstruction(new ArrayList<>());
+        for (OptionPage page : LegacyOptionsBridge.lastPages) {
+            if (((IOptionGroupIdAccessor) page).sodiumOptionsAPI$getId().getModId().equals(SelfTest.TEST_MOD)) return page;
+        }
+        return null;
+    }
+
+    private static Option<?> option(String path) {
+        build();
+        return LegacyOptionsBridge.lastOptions.get(SelfTest.id(path));
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void register() {
+        // java options_page  -> the test page is built, with these options (the button is left out on 1.20.1)
+        PlaytestChecks.register("options_page", () -> {
+            OptionPage page = build();
+            if (page == null) return PlaytestChecks.result(false, "no page of " + SelfTest.TEST_MOD + " (bridge added " + LegacyOptionsBridge.addedPages + " pages)");
+            List<String> names = new ArrayList<>();
+            for (OptionGroup g : page.getGroups()) for (Option<?> o : g.getOptions()) names.add(o.getName().getString());
+            return PlaytestChecks.result(names.size() == 4, "page '" + page.getName().getString() + "', " + page.getGroups().size() + " groups: " + names);
+        });
+
+        // java options_open  -> the settings screen on the test page (for a screenshot)
+        PlaytestChecks.register("options_open", () -> {
+            OptionPage page = build();
+            if (page == null) return PlaytestChecks.result(false, "no page");
+            String selected = "tab not selected";
+            for (String screen : new String[] {"me.flashyreese.mods.reeses_sodium_options.client.gui.SodiumVideoOptionsScreen",
+                "org.embeddedt.embeddium.gui.EmbeddiumVideoOptionsScreen"}) {
+                try {
+                    Field f = Class.forName(screen).getDeclaredField("tabFrameSelectedTab");
+                    f.setAccessible(true);
+                    ((AtomicReference) f.get(null)).set(page.getName());
+                    selected = "tab selected";
+                } catch (ReflectiveOperationException | LinkageError ignored) {
+                }
+            }
+            //? fabric {
+            Minecraft.getInstance().setScreen(SodiumOptionsGUI.createScreen(null));
+            //?}
+            //? forge {
+            /*Minecraft.getInstance().setScreen(new SodiumOptionsGUI(null));
+            *///?}
+            return PlaytestChecks.result(true, "opened, " + selected);
+        });
+
+        // java options_set quality FAST  -> change an option the way the screen does, then Apply
+        PlaytestChecks.registerWithArgument("options_set", arg -> {
+            String[] w = arg.trim().split("\\s+", 2);
+            if (w.length != 2) return PlaytestChecks.result(false, "usage: java options_set <option> <value>");
+            Option o = option(w[0]);
+            if (o == null) return PlaytestChecks.result(false, "no option " + w[0]);
+            if (!o.isAvailable()) return PlaytestChecks.result(false, w[0] + " is disabled (greyed out)");
+            Object now = o.getValue();
+            if (now instanceof Enum<?> e) o.setValue(Enum.valueOf(e.getDeclaringClass(), w[1].toUpperCase(Locale.ROOT)));
+            else if (now instanceof Boolean) o.setValue(Boolean.parseBoolean(w[1]));
+            else if (now instanceof Integer) o.setValue(Integer.parseInt(w[1]));
+            else return PlaytestChecks.result(false, w[0] + " holds a " + now);
+            if (!o.hasChanged()) return PlaytestChecks.result(false, w[0] + " did not change");
+            o.applyChanges();
+            o.getStorage().save();
+            return PlaytestChecks.result(true, SelfTest.state());
+        });
+
+        // java options_enabled quality false  -> whether an option is greyed out
+        PlaytestChecks.registerWithArgument("options_enabled", arg -> {
+            String[] w = arg.trim().split("\\s+");
+            Option<?> o = option(w[0]);
+            if (o == null) return PlaytestChecks.result(false, "no option " + w[0]);
+            boolean want = w.length < 2 || Boolean.parseBoolean(w[1]);
+            return PlaytestChecks.result(o.isAvailable() == want, w[0] + (o.isAvailable() ? " is enabled" : " is disabled"));
+        });
+
+        // java options_allowed quality FAST FANCY  -> exactly these values can be picked
+        PlaytestChecks.registerWithArgument("options_allowed", arg -> {
+            String[] w = arg.trim().split("\\s+");
+            Option<?> o = option(w[0]);
+            if (o == null || !(o.getControl() instanceof CyclingControl<?> control)) return PlaytestChecks.result(false, w[0] + " is not a choice");
+            try {
+                Field f = CyclingControl.class.getDeclaredField("allowedValues");
+                f.setAccessible(true);
+                List<String> allowed = new ArrayList<>();
+                for (Object v : (Object[]) f.get(control)) allowed.add(((Enum<?>) v).name());
+                String want = String.join(" ", Arrays.copyOfRange(w, 1, w.length));
+                return PlaytestChecks.result(String.join(" ", allowed).equals(want), "allowed: " + allowed);
+            } catch (ReflectiveOperationException e) {
+                return PlaytestChecks.result(false, e.toString());
+            }
+        });
+    }
+}

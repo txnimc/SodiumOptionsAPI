@@ -14,13 +14,8 @@ import toni.sodiumoptionsapi.api.OptionIdentifier;
 
 import java.util.List;
 
-#if AFTER_21_1
-import net.caffeinemc.mods.sodium.client.gui.options.Option;
-import net.caffeinemc.mods.sodium.client.gui.options.OptionGroup;
-#else
 import me.jellysquid.mods.sodium.client.gui.options.Option;
 import me.jellysquid.mods.sodium.client.gui.options.OptionGroup;
-#endif
 
 @Mixin(OptionGroup.Builder.class)
 public class OptionGroupBuilderMixin implements ExtendedOptionGroup {
@@ -28,7 +23,12 @@ public class OptionGroupBuilderMixin implements ExtendedOptionGroup {
     @Shadow @Final private List<Option<?>> options;
 
     @Unique
-    private static final OptionIdentifier<Void> sodiumOptionsAPI$DEFAULT_ID = OptionIdentifier.create(#if FORGE "embeddium" #else "sodium" #endif, "empty");
+//? fabric {
+    private static final OptionIdentifier<Void> sodiumOptionsAPI$DEFAULT_ID = OptionIdentifier.create( "sodium" , "empty");
+//?}
+//? forge {
+/*    private static final OptionIdentifier<Void> sodiumOptionsAPI$DEFAULT_ID = OptionIdentifier.create( "embeddium" , "empty");
+*///?}
 
     @Unique
     private OptionIdentifier<Void> sodiumOptionsAPI$id;

@@ -24,36 +24,20 @@ import java.nio.file.Path;
 import java.util.*;
 import java.util.stream.Collectors;
 
-#if mc >= 214
-import net.minecraft.client.renderer.RenderType;
-#endif
-
-#if AFTER_21_1
-import net.minecraft.server.packs.PackLocationInfo;
-import net.caffeinemc.mods.sodium.client.gui.widgets.FlatButtonWidget;
-import net.caffeinemc.mods.sodium.client.util.Dim2i;
-#else
 import me.jellysquid.mods.sodium.client.gui.widgets.FlatButtonWidget;
 import me.jellysquid.mods.sodium.client.util.Dim2i;
-#endif
 
-#if NEO
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.resource.ResourcePackLoader;
-#endif
-
-#if FORGE
-import net.minecraftforge.resource.PathPackResources;
+//? fabric {
+import net.fabricmc.loader.api.FabricLoader;
+//?}
+//? forge {
+/*import net.minecraftforge.resource.PathPackResources;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.resource.ResourcePackLoader;
-#endif
-
-#if FABRIC
-import net.fabricmc.loader.api.FabricLoader;
-#endif
+*///?}
 
 public class TabHeaderWidget extends FlatButtonWidget {
-    private static final ResourceLocation FALLBACK_LOCATION = #if AFTER_21_1 ResourceLocation.withDefaultNamespace #else new ResourceLocation #endif("textures/misc/unknown_pack.png");
+    private static final ResourceLocation FALLBACK_LOCATION =  new ResourceLocation ("textures/misc/unknown_pack.png");
 
     private static final Set<String> erroredLogos = new HashSet<>();
     private final ResourceLocation logoTexture;
@@ -72,11 +56,14 @@ public class TabHeaderWidget extends FlatButtonWidget {
     }
 
     public static String getModName(String modId) {
-        #if FORGELIKE
-        return ModList.get().getModContainerById(modId).map(container -> container.getModInfo().getDisplayName()).orElse(modId);
-        #else
+
+//? fabric {
         return FabricLoader.getInstance().getModContainer(modId).map(container -> container.getMetadata().getName()).orElse(modId);
-        #endif
+//?}
+//? forge {
+/*        return ModList.get().getModContainerById(modId).map(container -> container.getModInfo().getDisplayName()).orElse(modId);
+*///?}
+
     }
 
     public TabHeaderWidget(Dim2i dim, String modId, Runnable action) {
@@ -84,31 +71,23 @@ public class TabHeaderWidget extends FlatButtonWidget {
 
         isTitle = action == null;
 
-        #if FORGELIKE
-        Optional<String> logoFile = erroredLogos.contains(modId) ? Optional.empty() : ModList.get().getModContainerById(modId).flatMap(c -> c.getModInfo().getLogoFile());
-        #elif FABRIC
+//? fabric {
         Optional<Path> logoFile = erroredLogos.contains(modId) ? Optional.empty() : FabricLoader.getInstance().getModContainer(modId).flatMap(c -> c.getMetadata().getIconPath(32).flatMap(c::findPath));
-        #endif
+//?}
+//? forge {
+/*        Optional<String> logoFile = erroredLogos.contains(modId) ? Optional.empty() : ModList.get().getModContainerById(modId).flatMap(c -> c.getModInfo().getLogoFile());
+*///?}
 
         ResourceLocation texture = null;
         if(logoFile.isPresent()) {
-            #if FABRIC
+
+//? fabric {
             try(InputStream is = Files.newInputStream(logoFile.get())) {
                 if (is != null) {
                     NativeImage logo = NativeImage.read(is);
-                    if(logo.getWidth() != logo.getHeight()) {
-                        logo.close();
-                        throw new IOException("Logo " + logoFile.get() + " for " + modId + " is not square");
-                    }
-                    texture = #if AFTER_21_1 ResourceLocation.fromNamespaceAndPath #else new ResourceLocation #endif("sodium", "logo/" + modId);
-                    Minecraft.getInstance().getTextureManager().register(texture, new DynamicTexture(#if mc >= 215 () -> modId, #endif logo));
-                }
-            } catch(IOException e) {
-                erroredLogos.add(modId);
-                SodiumOptionsAPI.LOGGER.error("Exception reading logo for " + modId, e);
-            }
-            #elif FORGE
-            final PathPackResources resourcePack = ResourcePackLoader.getPackFor(modId)
+//?}
+//? forge {
+/*            final PathPackResources resourcePack = ResourcePackLoader.getPackFor(modId)
                     .orElse(ResourcePackLoader.getPackFor("forge").
                             orElseThrow(()->new RuntimeException("Can't find forge, WHAT!")));
             try {
@@ -116,36 +95,25 @@ public class TabHeaderWidget extends FlatButtonWidget {
                 IoSupplier<InputStream> logoResource = resourcePack.getRootResource(paths);
                 if (logoResource != null) {
                     NativeImage logo = NativeImage.read(logoResource.get());
+*///?}
                     if(logo.getWidth() != logo.getHeight()) {
                         logo.close();
                         throw new IOException("Logo " + logoFile.get() + " for " + modId + " is not square");
                     }
-                    texture = new ResourceLocation(#if FORGE "embeddium" #else "sodium" #endif, "logo/" + modId);
+//? fabric {
+                    texture =  new ResourceLocation ("sodium", "logo/" + modId);
+                    Minecraft.getInstance().getTextureManager().register(texture, new DynamicTexture( logo));
+//?}
+//? forge {
+/*                    texture = new ResourceLocation( "embeddium" , "logo/" + modId);
                     Minecraft.getInstance().textureManager.register(texture, new DynamicTexture(logo));
+*///?}
                 }
             } catch(IOException e) {
                 erroredLogos.add(modId);
                 SodiumOptionsAPI.LOGGER.error("Exception reading logo for " + modId, e);
             }
-            #else
-            final Pack.ResourcesSupplier supplier = ResourcePackLoader.getPackFor(modId).orElse(ResourcePackLoader.getPackFor("neoforge").orElseThrow(()->new RuntimeException("Can't find neoforge, WHAT!")));
-            try(PackResources pack = supplier.openPrimary(new PackLocationInfo("mod:" + modId, Component.empty(), PackSource.BUILT_IN, Optional.empty()))) {
-                var paths = Arrays.stream(logoFile.get().split("/")).map(s -> s.toLowerCase()).toArray(String[]::new);
-                IoSupplier<InputStream> logoResource = pack.getRootResource(paths);
-                if (logoResource != null) {
-                    NativeImage logo = NativeImage.read(logoResource.get());
-                    if(logo.getWidth() != logo.getHeight()) {
-                        logo.close();
-                        throw new IOException("Logo " + logoFile.get() + " for " + modId + " is not square");
-                    }
-                    texture = ResourceLocation.fromNamespaceAndPath("sodium", "logo/" + modId);
-                    Minecraft.getInstance().getTextureManager().register(texture, new DynamicTexture(#if mc >= 215 () -> modId, #endif logo ));
-                }
-            } catch(IOException e) {
-                erroredLogos.add(modId);
-                SodiumOptionsAPI.LOGGER.error("Exception reading logo for " + modId, e);
-            }
-            #endif
+
         }
 
         this.setStyle(getStyle());
@@ -184,6 +152,6 @@ public class TabHeaderWidget extends FlatButtonWidget {
         ResourceLocation icon = Objects.requireNonNullElse(this.logoTexture, FALLBACK_LOCATION);
         int fontHeight = Minecraft.getInstance().font.lineHeight;
         int imgY = ((FlatButtonWidgetAccessor)this).getDim().getCenterY() - (fontHeight / 2) ;
-        drawContext.blit(#if mc >= 214 RenderType::guiTextured, #endif icon, ((FlatButtonWidgetAccessor)this).getDim().x() + 5, imgY, 0.0f, 0.0f, fontHeight, fontHeight, fontHeight, fontHeight);
+        drawContext.blit( icon, ((FlatButtonWidgetAccessor)this).getDim().x() + 5, imgY, 0.0f, 0.0f, fontHeight, fontHeight, fontHeight, fontHeight);
     }
 }

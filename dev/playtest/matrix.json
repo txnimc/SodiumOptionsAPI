@@ -1,0 +1,54 @@
+{
+  "tiers": {
+    "quick": [
+      {
+        "targets": [
+          "26.3-fabric"
+        ],
+        "mode": "server",
+        "script": "server/smoke.txt"
+      }
+    ],
+    "servers": [
+      {
+        "targets": "all",
+        "mode": "server",
+        "script": "server/smoke.txt"
+      }
+    ],
+    "full": [
+      {
+        "targets": "all",
+        "mode": "server",
+        "script": "server/smoke.txt"
+      },
+      {
+        "targets": "all",
+        "mode": "client",
+        "script": "client/smoke.txt"
+      }
+    ],
+    "options": [
+      {
+        "targets": [
+          "26.3-fabric",
+          "26.3-neoforge",
+          "26.1.2-fabric",
+          "26.1.2-neoforge",
+          "1.21.1-fabric",
+          "1.21.1-neoforge"
+        ],
+        "mode": "client",
+        "script": "client/options.txt"
+      },
+      {
+        "targets": [
+          "1.20.1-fabric",
+          "1.20.1-forge"
+        ],
+        "mode": "client",
+        "script": "client/options_legacy.txt"
+      }
+    ]
+  }
+}

@@ -1,71 +1,30 @@
 package toni.sodiumoptionsapi;
 
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import toni.sodiumoptionsapi.platform.Platform;
+import toni.sodiumoptionsapi.playtest.PlaytestBoot;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-#if FABRIC
-    import net.fabricmc.api.ClientModInitializer;
-    import net.fabricmc.api.ModInitializer;
-#endif
+/**
+ * Common entry point. Every loader's entry class (platform/<loader>) calls {@link #init} first, on the client and on
+ * a dedicated server. Keep loader-specific code out of here: ask {@link Platform#get()} for what differs.
+ */
+public final class SodiumOptionsAPI {
+    public static final String MOD_ID = "sodiumoptions";
+    public static final String NAME = "Sodium Options API";
+    public static final Logger LOG = LoggerFactory.getLogger(NAME);
 
-#if FORGE
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-#endif
+    // the names the 1.x versions had
+    public static final String ID = MOD_ID;
+    public static final String MODNAME = NAME;
+    public static final Logger LOGGER = LOG;
 
+    private SodiumOptionsAPI() {
+    }
 
-#if NEO
-import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModContainer;
-import org.spongepowered.asm.mixin.Unique;
-#endif
-
-
-#if FORGELIKE
-@Mod("sodiumoptionsapi")
-#endif
-public class SodiumOptionsAPI #if FABRIC implements ModInitializer, ClientModInitializer #endif
-{
-	public static final String MODNAME = "Sodium Options API";
-	public static final String ID = "sodiumoptionsapi";
-	public static final Logger LOGGER = LogManager.getLogger(MODNAME);
-
-	public SodiumOptionsAPI(#if NEO IEventBus modEventBus, ModContainer modContainer #endif) {
-        #if FORGE
-        var context = FMLJavaModLoadingContext.get();
-        var modEventBus = context.getModEventBus();
-        #endif
-
-        #if FORGELIKE
-        modEventBus.addListener(this::commonSetup);
-        modEventBus.addListener(this::clientSetup);
-        #endif
-	}
-
-
-	#if FABRIC @Override #endif
-	public void onInitialize() {
-
-	}
-
-	#if FABRIC @Override #endif
-	public void onInitializeClient() {
-
-	}
-
-	// Forg event stubs to call the Fabric initialize methods, and set up cloth config screen
-    #if FORGELIKE
-    public void commonSetup(FMLCommonSetupEvent event) { onInitialize(); }
-    public void clientSetup(FMLClientSetupEvent event) { onInitializeClient(); }
-    #endif
+    public static void init(Platform platform) {
+        Platform.set(platform);
+        PlaytestBoot.init();
+        LOG.info("{} loaded on {}", NAME, platform.loader());
+    }
 }
