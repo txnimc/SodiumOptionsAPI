@@ -1,7 +1,6 @@
 package toni.sodiumoptionsapi;
 
 import toni.sodiumoptionsapi.platform.Platform;
-import toni.sodiumoptionsapi.playtest.PlaytestBoot;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -24,7 +23,6 @@ public final class SodiumOptionsAPI {
 
     public static void init(Platform platform) {
         Platform.set(platform);
-        PlaytestBoot.init();
         LOG.info("{} loaded on {}", NAME, platform.loader());
     }
 }

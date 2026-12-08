@@ -21,7 +21,7 @@ val legacyOnly = listOf(
     "toni/sodiumoptionsapi/mixin/sodium/**",
     "toni/sodiumoptionsapi/util/**",
     "toni/sodiumoptionsapi/impl/legacy/**",
-    "toni/sodiumoptionsapi/selftest/LegacyChecks.java",
+    "toni/sodiumoptionsapi/playtest/LegacyChecks.java",
 )
 if (!legacy) {
     tasks.withType<JavaCompile>().configureEach { exclude(legacyOnly) }

@@ -1,4 +1,4 @@
-package toni.sodiumoptionsapi.selftest;
+package toni.sodiumoptionsapi.playtest;
 
 //? if >=1.21 {
 import java.util.ArrayList;
@@ -16,7 +16,6 @@ import net.caffeinemc.mods.sodium.client.config.structure.Page;
 import net.caffeinemc.mods.sodium.client.gui.VideoSettingsScreen;
 import net.minecraft.client.Minecraft;
 import toni.sodiumoptionsapi.impl.sodium.SodiumConfigBridge;
-import toni.sodiumoptionsapi.playtest.PlaytestChecks;
 
 /**
  * Playtest checks for official Sodium (dev/playtest/client/options.txt): they go through Sodium's own option objects,
@@ -29,56 +28,56 @@ public final class SodiumChecks {
 
     public static void register() {
         // java options_page  -> Sodium has the test page, with these options
-        PlaytestChecks.register("options_page", () -> {
+        ol1v3.comparator.api.Checks.register("options_page", () -> {
             OptionPage page = page();
-            if (page == null) return PlaytestChecks.result(false, "no page of " + SelfTest.TEST_MOD + " in Sodium's settings (bridge handed over " + SodiumConfigBridge.registeredMods + " mods)");
+            if (page == null) return ol1v3.comparator.api.Checks.result(false, "no page of " + SelfTest.TEST_MOD + " in Sodium's settings (bridge handed over " + SodiumConfigBridge.registeredMods + " mods)");
             List<String> names = new ArrayList<>();
             for (OptionGroup g : page.groups()) for (Option o : g.options()) names.add(o.getName().getString());
-            return PlaytestChecks.result(names.size() == 5, "page '" + page.name().getString() + "', " + page.groups().size() + " groups: " + names);
+            return ol1v3.comparator.api.Checks.result(names.size() == 5, "page '" + page.name().getString() + "', " + page.groups().size() + " groups: " + names);
         });
 
         // java options_open  -> Sodium's settings screen on the test page (for a screenshot)
-        PlaytestChecks.register("options_open", () -> {
+        ol1v3.comparator.api.Checks.register("options_open", () -> {
             OptionPage page = page();
-            if (page == null) return PlaytestChecks.result(false, "no page");
+            if (page == null) return ol1v3.comparator.api.Checks.result(false, "no page");
             ConfigManager.CONFIG.resetAllOptionsFromBindings();
             Minecraft.getInstance().gui.setScreen(VideoSettingsScreen.createScreen(null, page));
-            return PlaytestChecks.result(true, "opened");
+            return ol1v3.comparator.api.Checks.result(true, "opened");
         });
 
         // java options_set quality FAST  -> change an option the way the screen does, then Apply
-        PlaytestChecks.registerWithArgument("options_set", arg -> {
+        ol1v3.comparator.api.Checks.registerWithArgument("options_set", arg -> {
             String[] w = arg.trim().split("\\s+", 2);
-            if (w.length != 2) return PlaytestChecks.result(false, "usage: java options_set <option> <value>");
+            if (w.length != 2) return ol1v3.comparator.api.Checks.result(false, "usage: java options_set <option> <value>");
             Option o = ConfigManager.CONFIG.getOption(SelfTest.id(w[0]));
-            if (o == null) return PlaytestChecks.result(false, "no option " + w[0]);
-            if (!o.isEnabled()) return PlaytestChecks.result(false, w[0] + " is disabled (greyed out)");
+            if (o == null) return ol1v3.comparator.api.Checks.result(false, "no option " + w[0]);
+            if (!o.isEnabled()) return ol1v3.comparator.api.Checks.result(false, w[0] + " is disabled (greyed out)");
             ConfigManager.CONFIG.resetAllOptionsFromBindings();
             if (o instanceof EnumOption<?> e) setEnum(e, w[1]);
             else if (o instanceof BooleanOption b) b.modifyValue(Boolean.parseBoolean(w[1]));
             else if (o instanceof IntegerOption i) i.modifyValue(Integer.parseInt(w[1]));
-            else return PlaytestChecks.result(false, w[0] + " is a " + o.getClass().getSimpleName());
+            else return ol1v3.comparator.api.Checks.result(false, w[0] + " is a " + o.getClass().getSimpleName());
             ConfigManager.CONFIG.applyAllOptions();
-            return PlaytestChecks.result(true, SelfTest.state());
+            return ol1v3.comparator.api.Checks.result(true, SelfTest.state());
         });
 
         // java options_enabled quality false  -> whether an option is greyed out
-        PlaytestChecks.registerWithArgument("options_enabled", arg -> {
+        ol1v3.comparator.api.Checks.registerWithArgument("options_enabled", arg -> {
             String[] w = arg.trim().split("\\s+");
             Option o = ConfigManager.CONFIG.getOption(SelfTest.id(w[0]));
-            if (o == null) return PlaytestChecks.result(false, "no option " + w[0]);
+            if (o == null) return ol1v3.comparator.api.Checks.result(false, "no option " + w[0]);
             boolean want = w.length < 2 || Boolean.parseBoolean(w[1]);
-            return PlaytestChecks.result(o.isEnabled() == want, w[0] + (o.isEnabled() ? " is enabled" : " is disabled"));
+            return ol1v3.comparator.api.Checks.result(o.isEnabled() == want, w[0] + (o.isEnabled() ? " is enabled" : " is disabled"));
         });
 
         // java options_allowed quality FAST FANCY  -> exactly these values can be picked
-        PlaytestChecks.registerWithArgument("options_allowed", arg -> {
+        ol1v3.comparator.api.Checks.registerWithArgument("options_allowed", arg -> {
             String[] w = arg.trim().split("\\s+");
             @SuppressWarnings("unchecked") EnumOption<SelfTest.Quality> e = (EnumOption<SelfTest.Quality>) ConfigManager.CONFIG.getOption(SelfTest.id(w[0]));
             List<String> allowed = new ArrayList<>();
             for (SelfTest.Quality q : SelfTest.Quality.values()) if (e.isValueAllowed(q)) allowed.add(q.name());
             String want = String.join(" ", java.util.Arrays.copyOfRange(w, 1, w.length));
-            return PlaytestChecks.result(String.join(" ", allowed).equals(want), "allowed: " + allowed);
+            return ol1v3.comparator.api.Checks.result(String.join(" ", allowed).equals(want), "allowed: " + allowed);
         });
     }
 

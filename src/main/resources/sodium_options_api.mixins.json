@@ -3,13 +3,9 @@
   "minVersion": "0.8",
   "package": "toni.sodiumoptionsapi.mixin",
   "compatibilityLevel": "JAVA_17",
-  "mixins": [
-  ],
-  "client": [
-    "client.MinecraftMixin"
-  ],
-  "server": [
-  ],
+  "mixins": [],
+  "client": [],
+  "server": [],
   "injectors": {
     "defaultRequire": 1
   }

@@ -1,4 +1,4 @@
-package toni.sodiumoptionsapi.selftest;
+package toni.sodiumoptionsapi.playtest;
 
 import java.util.EnumSet;
 import net.minecraft.network.chat.Component;
@@ -9,13 +9,11 @@ import toni.sodiumoptionsapi.api.options.OptionImpact;
 import toni.sodiumoptionsapi.api.options.SodiumOptions;
 
 /**
- * The Options API used the way an addon mod uses it: one page with an option of every kind, kept in memory. Only
- * registered inside a playtest run (dev/playtest), so players never see this page. The playtest checks change the
+ * The Options API used the way an addon mod uses it: one page with an option of every kind, kept in memory. In the
+ * playtest source set, registered in playtest runs and with -Ptestpage only, so players never see this page. The playtest checks change the
  * options through Sodium / Embeddium and read the values back here.
  */
 public final class SelfTest {
-    /** In a playtest, or in a dev run started with -Ptestpage (mod.gradle.kts), to look at the page by hand. */
-    public static final boolean ENABLED = toni.sodiumoptionsapi.playtest.Playtest.ACTIVE || Boolean.getBoolean("sodium_options_api.testpage");
     /** The mod id the test page is registered under: its own entry in Sodium's mod list. */
     public static final String TEST_MOD = SodiumOptionsAPI.MOD_ID;
 
