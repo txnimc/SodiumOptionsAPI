@@ -64,7 +64,7 @@ if (legacy && t.loader == "fabric") {
     tasks.withType<JavaExec>().configureEach { systemProperty("sodium.checks.issue2561", "false") }
 }
 
-// ./gradlew :26.3-fabric:runClient -Ptestpage  shows the playtest's test page ("Options API Test") in a normal dev run
+// ./gradlew :26.4-fabric:runClient -Ptestpage  shows the playtest's test page ("Options API Test") in a normal dev run
 if (providers.gradleProperty("testpage").isPresent) {
     tasks.withType<JavaExec>().configureEach { systemProperty("sodium_options_api.testpage", "true") }
 }

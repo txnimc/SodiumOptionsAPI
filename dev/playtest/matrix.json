@@ -3,7 +3,7 @@
     "quick": [
       {
         "targets": [
-          "26.3-fabric"
+          "26.4-fabric"
         ],
         "mode": "server",
         "script": "server/smoke.txt"
@@ -12,8 +12,8 @@
     "servers": [
       {
         "targets": [
-          "26.3-fabric",
-          "26.3-neoforge",
+          "26.4-fabric",
+          "26.4-neoforge",
           "26.1.2-fabric",
           "26.1.2-neoforge",
           "1.21.1-fabric",
@@ -27,8 +27,8 @@
     "full": [
       {
         "targets": [
-          "26.3-fabric",
-          "26.3-neoforge",
+          "26.4-fabric",
+          "26.4-neoforge",
           "26.1.2-fabric",
           "26.1.2-neoforge",
           "1.21.1-fabric",
@@ -40,8 +40,8 @@
       },
       {
         "targets": [
-          "26.3-fabric",
-          "26.3-neoforge",
+          "26.4-fabric",
+          "26.4-neoforge",
           "26.1.2-fabric",
           "26.1.2-neoforge",
           "1.21.1-fabric",
@@ -62,8 +62,8 @@
     "options": [
       {
         "targets": [
-          "26.3-fabric",
-          "26.3-neoforge",
+          "26.4-fabric",
+          "26.4-neoforge",
           "26.1.2-fabric",
           "26.1.2-neoforge",
           "1.21.1-fabric",
