@@ -73,6 +73,22 @@ public final class LegacyChecks {
             return ol1v3.comparator.api.Checks.result(true, "opened, " + selected);
         });
 
+        // java options_reset  -> the test page's values as they were at the start
+        ol1v3.comparator.api.Checks.register("options_reset", () -> {
+            SelfTest.fancy = true;
+            SelfTest.quality = SelfTest.Quality.FANCY;
+            SelfTest.distance = 8;
+            SelfTest.extras = false;
+            SelfTest.buttonPresses = 0;
+            return ol1v3.comparator.api.Checks.result(true, SelfTest.state());
+        });
+
+        // java new_screen false  -> the old settings screens, for this session
+        ol1v3.comparator.api.Checks.registerWithArgument("new_screen", arg -> {
+            toni.sodiumoptionsapi.gui.config.ScreenSettings.setNewScreen(Boolean.parseBoolean(arg.trim()));
+            return ol1v3.comparator.api.Checks.result(true, arg);
+        });
+
         // java options_set quality FAST  -> change an option the way the screen does, then Apply
         ol1v3.comparator.api.Checks.registerWithArgument("options_set", arg -> {
             String[] w = arg.trim().split("\\s+", 2);

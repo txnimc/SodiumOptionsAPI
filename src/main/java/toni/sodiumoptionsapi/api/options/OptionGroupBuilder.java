@@ -17,7 +17,7 @@ public final class OptionGroupBuilder {
         this.id = id;
     }
 
-    /** A heading above the group. Official Sodium only: Sodium 0.5 and Embeddium show groups without one. */
+    /** A heading above the group (left out by the old settings screens of Minecraft 1.20.1). */
     public OptionGroupBuilder setName(Component name) {
         this.name = name;
         return this;

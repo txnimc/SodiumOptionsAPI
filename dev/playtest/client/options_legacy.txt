@@ -1,4 +1,4 @@
-# The Options API end to end on 1.20.1 (Sodium 0.5 + Reese's Sodium Options on Fabric, Embeddium on Forge): the same
+# The Options API end to end on 1.20.1 (Sodium 0.5 on Fabric, Embeddium on Forge): the same
 # test page as options.txt (src/.../selftest/SelfTest.java) is built as old-style option pages, and changing its
 # options through the old option objects (selftest/LegacyChecks) reaches the bindings. No --no-dev-mods.
 

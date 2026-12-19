@@ -40,7 +40,7 @@ public abstract class OptionBuilder<SELF extends OptionBuilder<SELF>> {
 
     /**
      * Enabled only while the provider says so. {@code dependencies} are the ids of the options the provider reads:
-     * the option is checked again when one of them changes (on Sodium 0.5 and Embeddium: when the screen opens).
+     * the option is checked again when one of them changes (in the old settings screens of Minecraft 1.20.1: when the screen opens).
      */
     public SELF setEnabledProvider(Function<OptionState, Boolean> provider, Identifier... dependencies) {
         this.enabledProvider = provider;

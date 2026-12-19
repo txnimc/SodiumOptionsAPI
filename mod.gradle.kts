@@ -8,8 +8,8 @@ val t = extra["target"] as ModTarget
 
 // Two different mods in one source tree:
 //  - 1.21.1 and up (official Sodium 0.8+): only api/options and the bridge to Sodium's config API (impl/sodium).
-//  - 1.20.1 (Sodium 0.5 + Reese's Sodium Options on Fabric, Embeddium on Forge): also the old events, mixins and
-//    tab UI. Those files are written for 1.20.1 only and left out of the newer targets here.
+//  - 1.20.1 (Sodium 0.5 on Fabric, Embeddium on Forge): also the settings screen in newer Sodium's layout (gui/config),
+//    the old events, mixins and tab UI. Those files are written for 1.20.1 only and left out of the newer targets here.
 val legacy = t.matches("<1.21")
 val legacyOnly = listOf(
     "toni/sodiumoptionsapi/api/ExtendedOptionGroup.java",
@@ -26,6 +26,11 @@ val legacyOnly = listOf(
 if (!legacy) {
     tasks.withType<JavaCompile>().configureEach { exclude(legacyOnly) }
     tasks.withType<Javadoc>().configureEach { exclude(legacyOnly) }
+}
+
+if (t.matches(">=1.21.9")) {
+    // screen input changed there; the mouse checks are only used to compare 1.20.1 with 1.21.1
+    tasks.withType<JavaCompile>().configureEach { exclude("toni/sodiumoptionsapi/playtest/MouseChecks.java") }
 }
 
 repositories {

@@ -1,0 +1,112 @@
+# The new settings screen on 1.20.1 (gui/config), used with the mouse and the keyboard the way a player does. Positions
+# are GUI pixels of a 427x240 screen (1280x720 at GUI scale 3). Needs the dev mods.
+hud off
+cmd gamemode creative @a
+wait 40
+java window 1280 720 3
+wait 10
+java options_reset
+java options_open
+wait 10
+screen new_screen ConfigScreen
+shot 01_open
+java pointer 200 103
+wait 5
+shot 02_slider_hover
+java pointer 200 178
+wait 5
+shot 03_tickbox_hover
+java pointer 30 75
+wait 5
+shot 04_sidebar_hover
+
+# the test page: its rows are at the bottom of the list
+java click 50 158
+wait 20
+shot 05_test_page
+# live enabled state: unticking Fancy greys out the two options below before anything is applied
+java click 200 133
+wait 5
+shot 06_fancy_off_pending
+java state_is fancy=true
+java key 256
+wait 2
+screen escape_keeps_changes ConfigScreen
+java click 200 151
+java click 390 175
+wait 5
+shot 07_undone
+java click 200 151
+java drag 290 169 340 169
+wait 5
+shot 08_changed
+java state_is quality=FANCY
+java click 390 200
+wait 5
+java state_is quality=FAST
+java state_is distance=32
+shot 09_applied
+java click 200 133 1
+java state_is fancy=true
+java click 300 226
+java state_is presses=1
+
+# search
+java click 50 10
+java type cloud
+wait 10
+shot 10_search
+java type zzz
+wait 10
+shot 11_search_typo
+java type qqqqqqqqqqqqqqqqqqqqqqq
+wait 10
+shot 12_search_none
+java click 284 10
+wait 10
+
+# keyboard: down to a row, change it, undo
+java click 400 130
+java pointer 400 130
+wait 5
+java key 264
+java key 264
+java key 262
+wait 1
+shot 13_keyboard
+java click 390 175
+wait 5
+java click 390 225
+wait 5
+screen done_closes none
+
+# other sizes
+java window 1600 900 2
+wait 10
+java options_open
+wait 10
+java pointer 260 84
+wait 30
+shot 14_wide
+java window 1194 671 2
+wait 10
+java pointer 200 84
+wait 30
+shot 15_mid
+java window 960 720 3
+wait 10
+java pointer 160 103
+wait 30
+shot 16_narrow
+java window 1280 720 3
+wait 10
+close
+
+# the old screens are still there when the config file says so
+java new_screen false
+java options_open
+wait 10
+shot 17_old_screen
+close
+java new_screen true
+logged director_ran /\[playtest\] finished/

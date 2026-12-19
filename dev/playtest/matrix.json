@@ -57,6 +57,14 @@
         ],
         "mode": "client",
         "script": "client/options_legacy.txt"
+      },
+      {
+        "targets": [
+          "1.20.1-fabric",
+          "1.20.1-forge"
+        ],
+        "mode": "client",
+        "script": "client/config_screen.txt"
       }
     ],
     "options": [
@@ -79,6 +87,24 @@
         ],
         "mode": "client",
         "script": "client/options_legacy.txt"
+      },
+      {
+        "targets": [
+          "1.20.1-fabric",
+          "1.20.1-forge"
+        ],
+        "mode": "client",
+        "script": "client/config_screen.txt"
+      }
+    ],
+    "config_screen": [
+      {
+        "targets": [
+          "1.20.1-fabric",
+          "1.20.1-forge"
+        ],
+        "mode": "client",
+        "script": "client/config_screen.txt"
       }
     ]
   }

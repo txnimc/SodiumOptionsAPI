@@ -22,7 +22,7 @@ public final class ModOptionsBuilder {
         this.modId = modId;
     }
 
-    /** The mod's name in the settings screen's mod list (official Sodium). Without one: the mod's own name. */
+    /** The mod's name in the settings screen's mod list. Without one: the mod's own name. */
     public ModOptionsBuilder setName(String name) {
         this.name = name;
         return this;
@@ -33,14 +33,14 @@ public final class ModOptionsBuilder {
         return this;
     }
 
-    /** A texture for the mod list (official Sodium), drawn in the theme's color. */
+    /** A texture for the mod list, drawn in the theme's color. */
     public ModOptionsBuilder setIcon(Identifier texture) {
         this.icon = texture;
         this.iconTinted = true;
         return this;
     }
 
-    /** A texture for the mod list (official Sodium), drawn in its own colors. */
+    /** A texture for the mod list, drawn in its own colors. */
     public ModOptionsBuilder setNonTintedIcon(Identifier texture) {
         this.icon = texture;
         this.iconTinted = false;
@@ -48,7 +48,7 @@ public final class ModOptionsBuilder {
     }
 
     /**
-     * The color (0xRRGGBB) of this mod's entry and of its pages' highlights in the settings screen (official Sodium).
+     * The color (0xRRGGBB) of this mod's entry and of its pages' highlights in the settings screen.
      * Without one: Sodium's own.
      */
     public ModOptionsBuilder setColorTheme(int rgb) {

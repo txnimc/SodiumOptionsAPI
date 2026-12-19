@@ -1,3 +1,6 @@
 {
-  "sodium_options_api.name": "Sodium Options API"
+  "sodium_options_api.name": "Sodium Options API",
+  "sodium_options_api.search": "Search...",
+  "sodium_options_api.no_results": "No settings found",
+  "sodium_options_api.open": "Open"
 }

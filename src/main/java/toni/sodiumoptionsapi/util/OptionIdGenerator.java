@@ -91,24 +91,42 @@ public class OptionIdGenerator {
 
     }
 
+    private static String modOf(Class<?> clz) {
+        try {
+            var source = clz.getProtectionDomain().getCodeSource();
+            if(source != null) {
+                URL url = source.getLocation();
+                if(url != null) {
+                    return MOD_ID_FROM_URL_CACHE.get(Paths.get(url.toURI()));
+                }
+            }
+        } catch(URISyntaxException ignored) {}
+        return null;
+    }
+
+    /** The id of the mod a class is from, or null when unknown, or when it is from Sodium, Minecraft or a loader. */
+    public static String ownerOf(Class<?> clz) {
+        if(!isAllowedClass(clz.getName())) return null;
+        String id = modOf(clz);
+//? fabric {
+        if(id == null) {
+            // a class is loaded from elsewhere when the loader remapped its jar (dev runs)
+            String file = clz.getName().replace('.', '/') + ".class";
+            for(var mod : FabricLoader.getInstance().getAllMods()) {
+                if(mod.findPath(file).isPresent()) return mod.getMetadata().getId();
+            }
+        }
+//?}
+        return id;
+    }
+
     public static <T> OptionIdentifier<T> generateId(String path) {
         var modId = StackWalker.getInstance().walk(frameStream -> {
             return frameStream
                     .map(StackWalker.StackFrame::getClassName)
                     .filter(OptionIdGenerator::isAllowedClass)
                     .flatMap(OptionIdGenerator::streamFromName)
-                    .map(clz -> {
-                        try {
-                            var source = clz.getProtectionDomain().getCodeSource();
-                            if(source != null) {
-                                URL url = source.getLocation();
-                                if(url != null) {
-                                    return MOD_ID_FROM_URL_CACHE.get(Paths.get(url.toURI()));
-                                }
-                            }
-                        } catch(URISyntaxException ignored) {}
-                        return null;
-                    })
+                    .map(OptionIdGenerator::modOf)
                     .filter(Objects::nonNull)
                     .findFirst();
         });

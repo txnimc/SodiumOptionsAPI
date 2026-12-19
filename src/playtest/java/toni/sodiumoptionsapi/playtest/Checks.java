@@ -17,5 +17,8 @@ public final class Checks implements CheckSet {
         //?} else {
         /*LegacyChecks.register();
         *///?}
+        //? if <1.21.9 {
+        /*MouseChecks.register();
+        *///?}
     }
 }

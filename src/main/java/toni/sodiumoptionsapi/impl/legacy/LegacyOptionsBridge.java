@@ -41,7 +41,8 @@ import toni.sodiumoptionsapi.util.IOptionGroupIdAccessor;
  * with {@link SodiumOptions} into Sodium 0.5 / Embeddium option pages, each time the settings screen is built
  * ({@link OptionGUIConstruction}). The classes used are the ones Sodium 0.5 and Embeddium share.
  *
- * <p>What the old screens can't do: a group heading, a button that opens a screen (left out), a tooltip or an
+ * <p>The new settings screen (gui/config) shows all of a registration, with the help of {@link #info}. What the old
+ * screens can't do: a group heading, a button that opens a screen (left out), a tooltip or an
  * enabled state that follows unapplied changes (both are worked out when the screen opens), and custom names for an
  * enum whose allowed values are limited (the values' own names are shown).
  */
@@ -53,7 +54,22 @@ public final class LegacyOptionsBridge {
     /** The options of the last build by id (for the playtests). */
     public static volatile Map<ResourceLocation, Option<?>> lastOptions = Map.of();
 
+    /**
+     * What an old-style page can't hold of the registration it was built from, for the new settings screen
+     * (gui/config). {@code live} reads the values as they are on the screen, not yet applied.
+     */
+    public record PageInfo(ModOptionsBuilder mod, OptionPageBuilder page, Map<OptionGroupBuilder, OptionGroup> groups,
+        Map<ResourceLocation, Option<?>> options, OptionState live) {
+    }
+
+    private static volatile Map<OptionPage, PageInfo> infos = Map.of();
+
     private LegacyOptionsBridge() {
+    }
+
+    /** Null for a page that was not registered through SodiumOptions, and for the pages of an earlier build. */
+    public static PageInfo info(OptionPage page) {
+        return infos.get(page);
     }
 
     public static void init() {
@@ -63,15 +79,23 @@ public final class LegacyOptionsBridge {
     private static void addPages(List<OptionPage> pages) {
         List<OptionPage> built = new ArrayList<>();
         Map<ResourceLocation, Option<?>> byId = new HashMap<>();
+        Map<OptionPage, PageInfo> newInfos = new IdentityHashMap<>();
         for (ModOptionsBuilder mod : SodiumOptions.collect()) {
             try {
-                State state = new State(mod);
+                State state = new State(mod, Map.of());
                 Map<Runnable, OptionStorage<Object>> storages = new IdentityHashMap<>();
-                for (OptionPageBuilder page : mod.pages()) built.add(page(page, state, storages, byId));
+                OptionState live = new State(mod, byId);
+                for (OptionPageBuilder page : mod.pages()) {
+                    Map<OptionGroupBuilder, OptionGroup> groups = new IdentityHashMap<>();
+                    OptionPage done = page(page, state, storages, byId, groups);
+                    newInfos.put(done, new PageInfo(mod, page, groups, byId, live));
+                    built.add(done);
+                }
             } catch (Throwable t) {
                 SodiumOptionsAPI.LOG.error("The settings of '{}' could not be built", mod.modId(), t);
             }
         }
+        infos = newInfos;
         pages.addAll(built);
         addedPages = built.size();
         lastPages = List.copyOf(built);
@@ -79,7 +103,7 @@ public final class LegacyOptionsBridge {
     }
 
     private static OptionPage page(OptionPageBuilder page, State state, Map<Runnable, OptionStorage<Object>> storages,
-        Map<ResourceLocation, Option<?>> byId) {
+        Map<ResourceLocation, Option<?>> byId, Map<OptionGroupBuilder, OptionGroup> byBuilder) {
         List<OptionGroup> groups = new ArrayList<>();
         for (OptionGroupBuilder group : page.groups()) {
             OptionGroup.Builder builder = ExtendedOptionGroup.createBuilder(group.id());
@@ -91,7 +115,11 @@ public final class LegacyOptionsBridge {
                 byId.put(option.id(), built);
                 count++;
             }
-            if (count > 0) groups.add(builder.build());
+            if (count > 0) {
+                OptionGroup done = builder.build();
+                groups.add(done);
+                byBuilder.put(group, done);
+            }
         }
         OptionPage built = new OptionPage(page.name(), ImmutableList.copyOf(groups));
         ((IOptionGroupIdAccessor) built).sodiumOptionsAPI$setId(OptionIdentifier.create(page.id()));
@@ -179,11 +207,14 @@ public final class LegacyOptionsBridge {
         }
     }
 
-    /** The current values of a mod's options, read through their bindings. */
+    /** The current values of a mod's options: those of the built options when given, else read through the bindings. */
     private static final class State implements OptionState {
         private final Map<ResourceLocation, StatefulOptionBuilder<?, ?>> options = new HashMap<>();
 
-        State(ModOptionsBuilder mod) {
+        private final Map<ResourceLocation, Option<?>> built;
+
+        State(ModOptionsBuilder mod, Map<ResourceLocation, Option<?>> built) {
+            this.built = built;
             for (OptionPageBuilder page : mod.pages())
                 for (OptionGroupBuilder group : page.groups())
                     for (OptionBuilder<?> option : group.options())
@@ -191,6 +222,8 @@ public final class LegacyOptionsBridge {
         }
 
         private Object read(ResourceLocation id) {
+            Option<?> shown = built.get(id);
+            if (shown != null) return shown.getValue();
             StatefulOptionBuilder<?, ?> option = options.get(id);
             if (option == null) throw new IllegalArgumentException("No option " + id + " in this mod's settings");
             return option.load().get();

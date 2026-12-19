@@ -5,8 +5,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.resources.Identifier;
 
 /**
- * A button that opens a screen of the mod's own. Official Sodium only (Minecraft 1.21.1 and up): Sodium 0.5 and
- * Embeddium have no such control, and leave the button out.
+ * A button that opens a screen of the mod's own. On Minecraft 1.20.1 it is left out when the player has turned the new
+ * settings screen off.
  */
 public final class ExternalButtonOptionBuilder extends OptionBuilder<ExternalButtonOptionBuilder> {
     private Consumer<Screen> screenConsumer;

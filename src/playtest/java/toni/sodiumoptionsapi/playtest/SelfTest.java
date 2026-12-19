@@ -40,7 +40,7 @@ public final class SelfTest {
     }
 
     public static String state() {
-        return "fancy=" + fancy + " quality=" + quality + " distance=" + distance + " extras=" + extras + " saves=" + saves;
+        return "fancy=" + fancy + " quality=" + quality + " distance=" + distance + " extras=" + extras + " saves=" + saves + " presses=" + buttonPresses;
     }
 
     public static void register() {
@@ -88,7 +88,7 @@ public final class SelfTest {
                         .setStorageHandler(() -> saves++))
                     .addOption(options.createExternalButtonOption(id("button"))
                         .setName(Component.literal("Open something"))
-                        .setTooltip(Component.literal("A button (official Sodium only)."))
+                        .setTooltip(Component.literal("A button that opens a screen."))
                         .setScreenConsumer(parent -> buttonPresses++)))));
     }
 }

@@ -48,6 +48,11 @@ public class OptionPageMixin implements IOptionGroupIdAccessor {
 //? forge {
 /*    @Inject(method = "<init>(Lorg/embeddedt/embeddium/client/gui/options/OptionIdentifier;Lnet/minecraft/network/chat/Component;Lcom/google/common/collect/ImmutableList;)V", at = @At(value = "RETURN"))
     public void onInit(org.embeddedt.embeddium.client.gui.options.OptionIdentifier id, Component name, ImmutableList groups, CallbackInfo ci) {
+        // Embeddium's own pages, and those of mods that use its API, come with an id
+        if (id != null && !id.equals(OptionPage.DEFAULT_ID)) {
+            sodiumOptionsAPI$id = OptionIdentifier.create(id.getModId(), id.getPath());
+            return;
+        }
 *///?}
         sodiumOptionsAPI$id = sodiumOptionsAPI$tryMakeId(name);
     }
