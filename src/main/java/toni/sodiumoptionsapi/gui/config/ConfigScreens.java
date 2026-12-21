@@ -3,6 +3,7 @@ package toni.sodiumoptionsapi.gui.config;
 import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
 import me.jellysquid.mods.sodium.client.gui.options.OptionPage;
 import net.minecraft.client.gui.screens.Screen;
 import toni.sodiumoptionsapi.SodiumOptionsAPI;
@@ -17,7 +18,18 @@ public final class ConfigScreens {
         "me.flashyreese.mods.reeses_sodium_options.client.gui.SodiumVideoOptionsScreen",
         "org.embeddedt.embeddium.gui.EmbeddiumVideoOptionsScreen");
 
+    private static final List<HeadingAddon> ADDONS = new CopyOnWriteArrayList<>();
+
     private ConfigScreens() {
+    }
+
+    /** Adds something to mod headings of the settings screen, see {@link HeadingAddon}. */
+    public static void addHeadingAddon(HeadingAddon addon) {
+        ADDONS.add(addon);
+    }
+
+    static List<HeadingAddon> headingAddons() {
+        return ADDONS;
     }
 
     /** The screen to open instead of {@code screen}: itself, unless it is one of the old settings screens. */

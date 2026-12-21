@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.0
+
+- Other mods can add buttons to a mod's heading in the 1.20.1 settings screen
+
 ## 2.1.0
 
 - Restyled settings screen on 1.20.1 to resemble newer versions of the Sodium Config screen

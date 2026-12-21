@@ -79,6 +79,7 @@ public final class ConfigScreen extends Screen {
     private final List<SideEntry> side = new ArrayList<>();
     private final Map<ConfigModel.Page, Integer> pageTops = new IdentityHashMap<>();
     private ConfigModel.Page selected;
+    private final List<HeadingAddon.Part> parts = new ArrayList<>();
 
     // layout, set in init
     private int left;
@@ -160,6 +161,7 @@ public final class ConfigScreen extends Screen {
         lines.clear();
         side.clear();
         pageTops.clear();
+        parts.clear();
         keyRow = null;
         Set<Row> found = query.isBlank() ? null : model.search(query);
 
@@ -180,6 +182,7 @@ public final class ConfigScreen extends Screen {
                         if (y > 0) y += 12;
                         pageTops.put(page, y);
                         headings.add(new Heading(y, Kind.MOD, Component.literal(mod.details().name()), mod));
+                        if (found == null) y += addons(mod, y);
                         y += LINE;
                         modShown = true;
                     }
@@ -208,6 +211,28 @@ public final class ConfigScreen extends Screen {
         scrollTarget = Mth.clamp(scrollTarget, 0, maxScroll());
         scroll = Mth.clamp(scroll, 0, maxScroll());
         sideScroll = Mth.clamp(sideScroll, 0, maxSideScroll());
+    }
+
+    /** Asks the heading addons for parts on this mod's heading; returns the room they need under it. */
+    private int addons(ConfigModel.Mod mod, int headingY) {
+        int room = 0;
+        String id = publicId(mod);
+        for (HeadingAddon addon : ConfigScreens.headingAddons()) {
+            try {
+                HeadingAddon.Part part = addon.create(this, id,
+                    new HeadingAddon.Layout(listLeft, listTop + headingY, listRight - listLeft, LINE, this::offset, listTop, listBottom));
+                if (part == null) continue;
+                parts.add(part);
+                room += Math.max(0, part.height());
+            } catch (RuntimeException | LinkageError e) {
+                SodiumOptionsAPI.LOG.error("A heading addon failed, leaving it out", e);
+            }
+        }
+        return room;
+    }
+
+    private static String publicId(ConfigModel.Mod mod) {
+        return ModDetails.isSodium(mod.id()) ? "sodium" : mod.id();
     }
 
     private int maxScroll() {
@@ -329,6 +354,7 @@ public final class ConfigScreen extends Screen {
             if (row == keyRow) g.renderOutline(row.x, row.y, row.width, Row.HEIGHT, line.theme().light());
         }
         g.pose().popPose();
+        for (HeadingAddon.Part part : parts) part.render(g, draggingBar ? -1000 : mouseX, mouseY, delta);
         g.disableScissor();
 
         if (lines.isEmpty()) {
@@ -466,6 +492,9 @@ public final class ConfigScreen extends Screen {
             if (draggingBar) dragBar(mouseY);
             return true;
         }
+        if (overList(mouseX, mouseY) && mouseX < listRight) {
+            for (HeadingAddon.Part part : parts) if (part.mouseClicked(mouseX, mouseY, button)) return true;
+        }
         if (overList(mouseX, mouseY)) {
             double y = mouseY - listTop + offset();
             for (Line line : lines) {
@@ -597,6 +626,42 @@ public final class ConfigScreen extends Screen {
     void openShaders() {
         Screen shaders = ShaderScreen.create(this);
         if (shaders != null) minecraft.setScreen(shaders);
+    }
+
+    // ---- for other mods
+
+    /** One option the screen shows, with the mod and page it is listed under. */
+    public record Entry(String modId, String modName, int color, Component page, Option<?> option) {
+    }
+
+    /**
+     * Every option on the screen, in the order the list shows them. {@code modId} is "sodium" for Sodium's (or
+     * Embeddium's) own; {@code color} is the mod's light theme color. Values read through the options are the ones
+     * shown, changes not applied yet included.
+     */
+    public List<Entry> entries() {
+        List<Entry> entries = new ArrayList<>();
+        for (ConfigModel.Mod mod : model.mods) {
+            for (ConfigModel.Page page : mod.pages()) {
+                for (ConfigModel.Group group : page.groups()) {
+                    for (Row row : group.rows()) {
+                        Option<?> option = row.option();
+                        if (option != null) entries.add(new Entry(publicId(mod), mod.details().name(), mod.details().theme().light(), page.name(), option));
+                    }
+                }
+            }
+        }
+        return entries;
+    }
+
+    /** Whether any option was changed and not applied yet. */
+    public boolean hasChanges() {
+        return model.hasChanges();
+    }
+
+    /** Applies every changed option, as the Apply button does. */
+    public void applyChanges() {
+        apply();
     }
 
     private void undo() {

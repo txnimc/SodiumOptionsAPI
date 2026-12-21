@@ -63,6 +63,11 @@ abstract class Row {
 
     abstract Component name();
 
+    /** The option this row sets, or null for a button. */
+    Option<?> option() {
+        return null;
+    }
+
     /** May be null. */
     abstract Component tooltip();
 
@@ -154,6 +159,11 @@ abstract class Row {
         final Option<T> option;
 
         @SuppressWarnings("unchecked")
+        @Override
+        Option<?> option() {
+            return option;
+        }
+
         OptionRow(Option<?> option, OptionBuilder<?> source, OptionState live) {
             super(source, live);
             this.option = (Option<T>) option;
