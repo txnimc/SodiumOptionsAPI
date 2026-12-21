@@ -182,8 +182,8 @@ public final class ConfigScreen extends Screen {
                         if (y > 0) y += 12;
                         pageTops.put(page, y);
                         headings.add(new Heading(y, Kind.MOD, Component.literal(mod.details().name()), mod));
-                        if (found == null) y += addons(mod, y);
                         y += LINE;
+                        if (found == null) y += addons(mod, y - LINE);
                         modShown = true;
                     }
                     if (!pageShown) {

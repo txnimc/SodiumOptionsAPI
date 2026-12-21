@@ -120,9 +120,21 @@ public class OptionIdGenerator {
         return id;
     }
 
+    // The settings screens whose constructors build the option pages: whatever is below one on the stack only opened
+    // the screen (a mod with a key to open the video settings, or one reading them) and never owns a page.
+    private static final Set<String> SETTINGS_SCREENS = Set.of(
+        "me.jellysquid.mods.sodium.client.gui.SodiumOptionsGUI",
+        "me.flashyreese.mods.reeses_sodium_options.client.gui.SodiumVideoOptionsScreen",
+        "org.embeddedt.embeddium.gui.EmbeddiumVideoOptionsScreen");
+
+    private static boolean buildsPages(StackWalker.StackFrame frame) {
+        return frame.getMethodName().equals("<init>") && SETTINGS_SCREENS.contains(frame.getClassName());
+    }
+
     public static <T> OptionIdentifier<T> generateId(String path) {
         var modId = StackWalker.getInstance().walk(frameStream -> {
             return frameStream
+                    .takeWhile(frame -> !buildsPages(frame))
                     .map(StackWalker.StackFrame::getClassName)
                     .filter(OptionIdGenerator::isAllowedClass)
                     .flatMap(OptionIdGenerator::streamFromName)

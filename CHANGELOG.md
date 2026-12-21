@@ -3,6 +3,7 @@
 ## 2.2.0
 
 - Other mods can add buttons to a mod's heading in the 1.20.1 settings screen
+- Sodium's own pages are no longer listed under another mod when that mod opened the settings screen
 
 ## 2.1.0
 
