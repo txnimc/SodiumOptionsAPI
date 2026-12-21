@@ -670,6 +670,8 @@ public final class ConfigScreen extends Screen {
 
     /** Writes every changed option, then does what the options' flags ask for, and saves each storage once. */
     private void apply() {
+        // also called through applyChanges() on a screen that was never shown, which has no minecraft field yet
+        net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
         Set<OptionStorage<?>> storages = new LinkedHashSet<>();
         EnumSet<OptionFlag> flags = EnumSet.noneOf(OptionFlag.class);
         for (Option<?> option : model.options) {
