@@ -41,6 +41,7 @@ public final class ConfigScreen extends Screen {
     private static final int MOD_ENTRY = 29;
     private static final int MOD_ICON = 19;
     private static final int LIST_WIDTH = 207;
+    private static final int NORMAL_WIDTH = 556;
     private static final int INDENT = 3;
     private static final int SCROLLBAR = 7;
     private static final int BUTTON_WIDTH = 65;
@@ -124,7 +125,8 @@ public final class ConfigScreen extends Screen {
     @Override
     protected void init() {
         boolean inset = width >= 640;
-        int total = inset ? Math.min(556, width - 100) : width;
+        // on a large screen (or at a small gui scale) the list takes the extra room
+        int total = inset ? Math.min(Math.max(NORMAL_WIDTH, width * 2 / 3), width - 100) : width;
         left = (width - total) / 2;
         right = left + total - 5;
         top = inset ? 6 : 0;
@@ -135,7 +137,7 @@ public final class ConfigScreen extends Screen {
         // too narrow for the buttons beside the list: they go below it
         compact = right - listLeft < LIST_WIDTH + 5 + SCROLLBAR + 5 + BUTTON_WIDTH;
         listBottom = compact ? bottom - BAR - 5 : bottom;
-        listRight = Math.min(listLeft + LIST_WIDTH, right - 5 - SCROLLBAR);
+        listRight = Math.min(listLeft + LIST_WIDTH + Math.max(0, total - NORMAL_WIDTH), right - 5 - SCROLLBAR);
 
         if (search != null) query = search.getValue();
         searchRight = donationShown() ? right - BAR - 3 - DONATE_WIDTH - 5 : right;

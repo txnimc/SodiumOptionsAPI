@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.1
+
+- The settings list on 1.20.1 gets wider on large screens and small GUI scales
+
 ## 2.2.0
 
 - Other mods can add buttons to a mod's heading in the 1.20.1 settings screen
