@@ -14,7 +14,7 @@ public class PlatformUtil {
         return FabricLoader.getInstance().isModLoaded(modid);
 //?}
 //? forge {
-/*        return FMLLoader.getLoadingModList().getModFileById(modid) != null;
+        /*return FMLLoader.getLoadingModList().getModFileById(modid) != null;
 *///?}
 
     }

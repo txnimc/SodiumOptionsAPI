@@ -6,7 +6,7 @@ import com.google.common.collect.MultimapBuilder;
 
 import net.caffeinemc.mods.sodium.api.util.ColorARGB;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import toni.sodiumoptionsapi.legacy.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.apache.commons.lang3.Validate;
@@ -56,7 +56,7 @@ public class SodiumOptionsTabFrame extends AbstractFrame {
     private  me.flashyreese.mods.reeses_sodium_options.client.gui.frame.AbstractFrame  selectedFrame;
 //?}
 //? forge {
-/*    private  AbstractFrame  selectedFrame;
+    /*private  AbstractFrame  selectedFrame;
 *///?}
     private Dim2i tabSectionInner;
     private ScrollableFrame sidebarFrame;
@@ -145,7 +145,7 @@ public class SodiumOptionsTabFrame extends AbstractFrame {
                 Dim2i modHeaderDim = withParentOffset(new Dim2i(0, offsetY + extraHeight, width, height),  (Point2i) (Object)  tabSection);
 //?}
 //? forge {
-/*                Dim2i modHeaderDim = withParentOffset(new Dim2i(0, offsetY + extraHeight, width, height),  tabSection);
+                /*Dim2i modHeaderDim = withParentOffset(new Dim2i(0, offsetY + extraHeight, width, height),  tabSection);
 *///?}
                 offsetY += height + extraHeight;
 
@@ -158,7 +158,7 @@ public class SodiumOptionsTabFrame extends AbstractFrame {
                         if (patt0$temp instanceof Screen screen) {
 //?}
 //? forge {
-/*                        if(ShaderModBridge.openShaderScreen(Minecraft.getInstance().screen) instanceof Screen screen) {
+                        /*if(ShaderModBridge.openShaderScreen(Minecraft.getInstance().screen) instanceof Screen screen) {
 *///?}
                             Minecraft.getInstance().setScreen(screen);
                         }
@@ -172,7 +172,7 @@ public class SodiumOptionsTabFrame extends AbstractFrame {
                 ( (FlatButtonWidgetExtended)  headerButton).setLeftAligned(true);
 //?}
 //? forge {
-/*                ( headerButton).setLeftAligned(true);
+                /*( headerButton).setLeftAligned(true);
 *///?}
 
                 this.children.add(headerButton);
@@ -195,7 +195,7 @@ public class SodiumOptionsTabFrame extends AbstractFrame {
                     Dim2i tabDim = withParentOffset(new Dim2i(0, offsetY, width, height),  (Point2i) (Object)  tabSection);
 //?}
 //? forge {
-/*                    Dim2i tabDim = withParentOffset(new Dim2i(0, offsetY, width, height),  tabSection);
+                    /*Dim2i tabDim = withParentOffset(new Dim2i(0, offsetY, width, height),  tabSection);
 *///?}
 
                     FlatButtonWidget button = new FlatButtonWidget(tabDim, tab.title(), () -> {
@@ -208,7 +208,7 @@ public class SodiumOptionsTabFrame extends AbstractFrame {
                     ( (FlatButtonWidgetExtended)  button).setLeftAligned(true);
 //?}
 //? forge {
-/*                    ( button).setLeftAligned(true);
+                    /*( button).setLeftAligned(true);
 *///?}
                     this.children.add(button);
 
@@ -233,7 +233,7 @@ public class SodiumOptionsTabFrame extends AbstractFrame {
         return new Dim2i(parent.getX() + ths.x(), parent.getY() + ths.y(), ths.width(), ths.height());
 //?}
 //? forge {
-/*    public Dim2i withParentOffset(Dim2i ths, Dim2i parent) {
+    /*public Dim2i withParentOffset(Dim2i ths, Dim2i parent) {
         return new Dim2i(parent.x() + ths.x(), parent.y() + ths.y(), ths.width(), ths.height());
 *///?}
     }
@@ -290,7 +290,7 @@ public class SodiumOptionsTabFrame extends AbstractFrame {
          me.flashyreese.mods.reeses_sodium_options.client.gui.frame.AbstractFrame  frame = this.selectedTab.getFrameFunction().apply(this.frameSection);
 //?}
 //? forge {
-/*         AbstractFrame  frame = this.selectedTab.getFrameFunction().apply(this.frameSection);
+         /*AbstractFrame  frame = this.selectedTab.getFrameFunction().apply(this.frameSection);
 *///?}
         if (frame != null) {
             this.selectedFrame = frame;

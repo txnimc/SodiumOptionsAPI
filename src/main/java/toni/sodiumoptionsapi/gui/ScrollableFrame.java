@@ -1,6 +1,6 @@
 package toni.sodiumoptionsapi.gui;
 
-import net.minecraft.client.gui.GuiGraphics;
+import toni.sodiumoptionsapi.legacy.GuiGraphics;
 
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -45,7 +45,7 @@ public class ScrollableFrame extends AbstractFrame {
         if (!( (Dim2iExtended) (Object)  this.dim).canFitDimension(this.frame.dim)) {
 //?}
 //? forge {
-/*        if (!( this.dim).canFitDimension(this.frame.dim)) {
+        /*if (!( this.dim).canFitDimension(this.frame.dim)) {
 *///?}
 
             if (this.dim.getLimitX() < this.frame.dim.getLimitX()) {

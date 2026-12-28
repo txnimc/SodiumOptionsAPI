@@ -6,7 +6,7 @@ import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import toni.sodiumoptionsapi.legacy.GuiGraphics;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
 import toni.sodiumoptionsapi.SodiumOptionsAPI;
@@ -41,7 +41,7 @@ record ModDetails(String name, String version, ResourceLocation icon, boolean ti
             //? forge {
             /*ResourceLocation logo = new ResourceLocation("embeddium", "textures/embeddium/gui/logo_transparent.png");
             String id = "embeddium";
-            *///?}
+*///?}
             return new ModDetails(loaderName(id), loaderVersion(id), logo, true, Theme.SODIUM);
         }
         String name = options != null && options.name() != null ? options.name() : loaderName(modId);
@@ -74,7 +74,7 @@ record ModDetails(String name, String version, ResourceLocation icon, boolean ti
         //?}
         //? forge {
         /*return ModList.get().getModContainerById(modId).map(c -> c.getModInfo().getDisplayName()).orElse(modId);
-        *///?}
+*///?}
     }
 
     private static String loaderVersion(String modId) {
@@ -83,7 +83,7 @@ record ModDetails(String name, String version, ResourceLocation icon, boolean ti
         //?}
         //? forge {
         /*return ModList.get().getModContainerById(modId).map(c -> c.getModInfo().getVersion().toString()).orElse("");
-        *///?}
+*///?}
     }
 
     private static ResourceLocation loaderIcon(String modId) {
@@ -114,6 +114,6 @@ record ModDetails(String name, String version, ResourceLocation icon, boolean ti
         if (logo.isEmpty() || logo.get().isBlank() || pack.isEmpty()) return null;
         IoSupplier<InputStream> file = pack.get().getRootResource(logo.get().split("/"));
         return file != null ? file.get() : null;
-        *///?}
+*///?}
     }
 }

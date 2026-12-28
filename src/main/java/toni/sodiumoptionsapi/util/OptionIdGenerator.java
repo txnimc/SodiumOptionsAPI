@@ -73,13 +73,13 @@ public class OptionIdGenerator {
                 }
 //?}
 //? forge {
-/*        for(var info : ModList.get().getModFiles()) {
+        /*for(var info : ModList.get().getModFiles()) {
             if(info.getMods().isEmpty()) {
                 continue;
 *///?}
             }
 //? forge {
-/*            Path rootPath;
+            /*Path rootPath;
             try {
                 rootPath = info.getFile().findResource("/");
             } catch(Throwable e) {

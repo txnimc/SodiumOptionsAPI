@@ -5,7 +5,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.caffeinemc.mods.sodium.api.util.ColorARGB;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import toni.sodiumoptionsapi.legacy.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.SimpleTexture;
@@ -68,7 +68,7 @@ public class ReesesVideoOptionsScreenMixin  {
     @Shadow @Final private static AtomicReference<Integer> optionPageScrollBarOffset;
 //?}
 //? forge {
-/*    @Shadow @Final private AtomicReference<Integer> tabFrameScrollBarOffset;
+    /*@Shadow @Final private AtomicReference<Integer> tabFrameScrollBarOffset;
     @Shadow @Final private AtomicReference<Integer> optionPageScrollBarOffset;
 *///?}
 
@@ -128,7 +128,7 @@ public class ReesesVideoOptionsScreenMixin  {
     @Redirect(method = "parentBasicFrameBuilder", at = @At(value = "INVOKE", ordinal =  2 , target = "Lme/flashyreese/mods/reeses_sodium_options/client/gui/frame/BasicFrame$Builder;addChild(Ljava/util/function/Function;)Lme/flashyreese/mods/reeses_sodium_options/client/gui/frame/BasicFrame$Builder;"), remap = false)
 //?}
 //? forge {
-/*    @Redirect(method = "parentBasicFrameBuilder", at = @At(value = "INVOKE", ordinal = 2, target = "Lorg/embeddedt/embeddium/gui/frame/BasicFrame$Builder;addChild(Ljava/util/function/Function;)Lorg/embeddedt/embeddium/gui/frame/BasicFrame$Builder;"), remap = false)
+    /*@Redirect(method = "parentBasicFrameBuilder", at = @At(value = "INVOKE", ordinal = 2, target = "Lorg/embeddedt/embeddium/gui/frame/BasicFrame$Builder;addChild(Ljava/util/function/Function;)Lorg/embeddedt/embeddium/gui/frame/BasicFrame$Builder;"), remap = false)
 *///?}
 
     private BasicFrame.Builder tabFrameBuilder(BasicFrame.Builder instance, Function<Dim2i, AbstractWidget> function, @Local(ordinal = 1, argsOnly = true) Dim2i tabFrameDim) {
@@ -144,7 +144,7 @@ public class ReesesVideoOptionsScreenMixin  {
                         .forEach(page -> tabs.put(((IOptionGroupIdAccessor)page).sodiumOptionsAPI$getId().getModId(),  Tab.createBuilder() .from(page,  optionPageScrollBarOffset)))                )
 //?}
 //? forge {
-/*                        .forEach(page -> tabs.put(((IOptionGroupIdAccessor)page).sodiumOptionsAPI$getId().getModId(),  Tab.createBuilder() .from(page,  (option) -> true,  optionPageScrollBarOffset)))                )
+                        /*.forEach(page -> tabs.put(((IOptionGroupIdAccessor)page).sodiumOptionsAPI$getId().getModId(),  Tab.createBuilder() .from(page,  (option) -> true,  optionPageScrollBarOffset)))                )
 *///?}
                 .addTabs(this::sodiumOptionsAPI$createShaderPackButton)
                 .addTabs(tabs -> this.pages
@@ -154,7 +154,7 @@ public class ReesesVideoOptionsScreenMixin  {
                         .forEach(page -> tabs.put(((IOptionGroupIdAccessor)page).sodiumOptionsAPI$getId().getModId(),  Tab.createBuilder() .from(page,  optionPageScrollBarOffset)))                )
 //?}
 //? forge {
-/*                        .forEach(page -> tabs.put(((IOptionGroupIdAccessor)page).sodiumOptionsAPI$getId().getModId(),  Tab.createBuilder() .from(page,  (option) -> true,  optionPageScrollBarOffset)))                )
+                        /*.forEach(page -> tabs.put(((IOptionGroupIdAccessor)page).sodiumOptionsAPI$getId().getModId(),  Tab.createBuilder() .from(page,  (option) -> true,  optionPageScrollBarOffset)))                )
 *///?}
                 .onSetTab(() -> {
                     optionPageScrollBarOffset.set(0);
@@ -179,7 +179,7 @@ public class ReesesVideoOptionsScreenMixin  {
         var iris = IrisCompat.isIrisPresent();
 //?}
 //? forge {
-/*        var iris = ShaderModBridge.isShaderModPresent();
+        /*var iris = ShaderModBridge.isShaderModPresent();
 *///?}
 
         if (iris) {
@@ -191,7 +191,7 @@ public class ReesesVideoOptionsScreenMixin  {
                         .setFrameFunction(this::sodiumOptionsAPI$getFrame);
 //?}
 //? forge {
-/*                        .setFrameFunction(this::sodiumOptionsAPI$getFrame)
+                        /*.setFrameFunction(this::sodiumOptionsAPI$getFrame)
                         .setId(OptionIdentifier.create("iris", "shader_packs"))
                         .setOnSelectFunction(() -> {
                             if(ShaderModBridge.openShaderScreen((Screen) (Object) this) instanceof Screen screen) {

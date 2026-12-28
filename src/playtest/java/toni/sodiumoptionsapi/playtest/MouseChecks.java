@@ -64,11 +64,7 @@ public final class MouseChecks {
         }));
         // java wheel -3  -> at the pointer
         ol1v3.comparator.api.Checks.registerWithArgument("wheel", arg -> run(arg, 1, (s, v) -> {
-            //? if >=1.21 {
-            s.mouseScrolled(x, y, 0, v[0]);
-            //?} else {
-            /*s.mouseScrolled(x, y, v[0]);
-            *///?}
+            s.mouseScrolled(x, y, v[0]);
         }));
         // java window 1600 900 2  -> size and GUI scale
         ol1v3.comparator.api.Checks.registerWithArgument("window", arg -> {

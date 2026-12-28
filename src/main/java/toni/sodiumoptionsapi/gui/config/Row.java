@@ -10,7 +10,7 @@ import me.jellysquid.mods.sodium.client.util.Dim2i;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import toni.sodiumoptionsapi.legacy.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.locale.Language;
@@ -422,7 +422,7 @@ abstract class Row {
 
         @Override
         int drawControl(GuiGraphics g, Font font, Theme theme, boolean active) {
-            Component open = Component.translatableWithFallback("sodium_options_api.open", "Open").withStyle(ChatFormatting.UNDERLINE);
+            Component open = toni.sodiumoptionsapi.legacy.LegacyText.translatable("sodium_options_api.open", "Open").withStyle(ChatFormatting.UNDERLINE);
             int w = font.width(open);
             g.drawString(font, open, right() - 9 - w, y + 5, WHITE);
             g.drawString(font, ">", right() - 5, y + 5, theme.base());

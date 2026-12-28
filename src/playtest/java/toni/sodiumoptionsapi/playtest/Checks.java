@@ -12,13 +12,7 @@ public final class Checks implements CheckSet {
             ol1v3.comparator.api.Checks.registerWithArgument("state_is", arg -> ol1v3.comparator.api.Checks.result(
                 (" " + SelfTest.state() + " ").contains(" " + arg.trim() + " "), SelfTest.state()));
         // the checks that drive the test page (SelfTest) through the settings screen
-        //? if >=1.21 {
-        SodiumChecks.register();
-        //?} else {
-        /*LegacyChecks.register();
-        *///?}
-        //? if <1.21.9 {
-        /*MouseChecks.register();
-        *///?}
+        LegacyChecks.register();
+        MouseChecks.register();
     }
 }

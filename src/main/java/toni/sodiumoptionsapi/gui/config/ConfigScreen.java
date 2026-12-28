@@ -18,7 +18,7 @@ import me.jellysquid.mods.sodium.client.gui.options.OptionPage;
 import me.jellysquid.mods.sodium.client.gui.options.storage.OptionStorage;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
-import net.minecraft.client.gui.GuiGraphics;
+import toni.sodiumoptionsapi.legacy.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.VideoSettingsScreen;
@@ -141,7 +141,7 @@ public final class ConfigScreen extends Screen {
 
         if (search != null) query = search.getValue();
         searchRight = donationShown() ? right - BAR - 3 - DONATE_WIDTH - 5 : right;
-        Component hint = Component.translatableWithFallback("sodium_options_api.search", "Search...");
+        Component hint = toni.sodiumoptionsapi.legacy.LegacyText.translatable("sodium_options_api.search", "Search...");
         search = new EditBox(font, left + 5, top + 6, searchRight - left - 10 - BAR, 10, hint);
         search.setBordered(false);
         search.setMaxLength(64);
@@ -360,7 +360,7 @@ public final class ConfigScreen extends Screen {
         g.disableScissor();
 
         if (lines.isEmpty()) {
-            g.drawString(font, Component.translatableWithFallback("sodium_options_api.no_results", "No settings found"), listLeft + 6, listTop + 5, GRAY);
+            g.drawString(font, toni.sodiumoptionsapi.legacy.LegacyText.translatable("sodium_options_api.no_results", "No settings found"), listLeft + 6, listTop + 5, GRAY);
         }
         if (maxScroll() > 0 && (draggingBar || overBar(mouseX, mouseY) || Util.getMillis() - scrolledAt < 1000)) {
             int x = listRight + 5;

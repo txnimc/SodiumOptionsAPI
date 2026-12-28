@@ -30,7 +30,7 @@ public class OptionPageMixin implements IOptionGroupIdAccessor {
     private static final OptionIdentifier<Void> sodiumOptionsAPI$DEFAULT_ID = OptionIdentifier.create( "sodium" , "empty");
 //?}
 //? forge {
-/*    private static final OptionIdentifier<Void> sodiumOptionsAPI$DEFAULT_ID = OptionIdentifier.create( "embeddium" , "empty");
+    /*private static final OptionIdentifier<Void> sodiumOptionsAPI$DEFAULT_ID = OptionIdentifier.create( "embeddium" , "empty");
 *///?}
 
     @Unique
@@ -46,7 +46,7 @@ public class OptionPageMixin implements IOptionGroupIdAccessor {
         this.groups = sodiumOptionsAPI$collectExtraGroups(groups);
 //?}
 //? forge {
-/*    @Inject(method = "<init>(Lorg/embeddedt/embeddium/client/gui/options/OptionIdentifier;Lnet/minecraft/network/chat/Component;Lcom/google/common/collect/ImmutableList;)V", at = @At(value = "RETURN"))
+    /*@Inject(method = "<init>(Lorg/embeddedt/embeddium/client/gui/options/OptionIdentifier;Lnet/minecraft/network/chat/Component;Lcom/google/common/collect/ImmutableList;)V", at = @At(value = "RETURN"))
     public void onInit(org.embeddedt.embeddium.client.gui.options.OptionIdentifier id, Component name, ImmutableList groups, CallbackInfo ci) {
         // Embeddium's own pages, and those of mods that use its API, come with an id
         if (id != null && !id.equals(OptionPage.DEFAULT_ID)) {

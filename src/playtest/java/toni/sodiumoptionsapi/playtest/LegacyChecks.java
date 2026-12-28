@@ -69,7 +69,7 @@ public final class LegacyChecks {
             //?}
             //? forge {
             /*Minecraft.getInstance().setScreen(new SodiumOptionsGUI(null));
-            *///?}
+*///?}
             return ol1v3.comparator.api.Checks.result(true, "opened, " + selected);
         });
 

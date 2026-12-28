@@ -60,7 +60,7 @@ final class ConfigModel {
         String shaders = ShaderScreen.modId();
         if (shaders != null) {
             byMod.computeIfAbsent(shaders, id -> new ArrayList<>()).add(0, new Page(
-                Component.translatableWithFallback(ShaderScreen.TITLE_KEY, "Shader Packs..."), List.of(), screen::openShaders));
+                toni.sodiumoptionsapi.legacy.LegacyText.translatable(ShaderScreen.TITLE_KEY, "Shader Packs..."), List.of(), screen::openShaders));
         }
         byMod.forEach((id, list) -> {
             if (!list.isEmpty()) mods.add(new Mod(id, ModDetails.of(id, registered.get(id)), list));

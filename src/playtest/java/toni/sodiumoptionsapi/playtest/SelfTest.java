@@ -32,11 +32,7 @@ public final class SelfTest {
     }
 
     public static Identifier id(String path) {
-        //? if >=1.21 {
-        return Identifier.fromNamespaceAndPath(TEST_MOD, path);
-        //?} else {
-        /*return new Identifier(TEST_MOD, path);
-        *///?}
+        return new Identifier(TEST_MOD, path);
     }
 
     public static String state() {

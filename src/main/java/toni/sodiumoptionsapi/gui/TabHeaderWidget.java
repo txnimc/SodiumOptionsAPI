@@ -3,7 +3,7 @@ package toni.sodiumoptionsapi.gui;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.caffeinemc.mods.sodium.api.util.ColorARGB;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import toni.sodiumoptionsapi.legacy.GuiGraphics;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -61,7 +61,7 @@ public class TabHeaderWidget extends FlatButtonWidget {
         return FabricLoader.getInstance().getModContainer(modId).map(container -> container.getMetadata().getName()).orElse(modId);
 //?}
 //? forge {
-/*        return ModList.get().getModContainerById(modId).map(container -> container.getModInfo().getDisplayName()).orElse(modId);
+        /*return ModList.get().getModContainerById(modId).map(container -> container.getModInfo().getDisplayName()).orElse(modId);
 *///?}
 
     }
@@ -75,7 +75,7 @@ public class TabHeaderWidget extends FlatButtonWidget {
         Optional<Path> logoFile = erroredLogos.contains(modId) ? Optional.empty() : FabricLoader.getInstance().getModContainer(modId).flatMap(c -> c.getMetadata().getIconPath(32).flatMap(c::findPath));
 //?}
 //? forge {
-/*        Optional<String> logoFile = erroredLogos.contains(modId) ? Optional.empty() : ModList.get().getModContainerById(modId).flatMap(c -> c.getModInfo().getLogoFile());
+        /*Optional<String> logoFile = erroredLogos.contains(modId) ? Optional.empty() : ModList.get().getModContainerById(modId).flatMap(c -> c.getModInfo().getLogoFile());
 *///?}
 
         ResourceLocation texture = null;
@@ -87,7 +87,7 @@ public class TabHeaderWidget extends FlatButtonWidget {
                     NativeImage logo = NativeImage.read(is);
 //?}
 //? forge {
-/*            final PathPackResources resourcePack = ResourcePackLoader.getPackFor(modId)
+            /*final PathPackResources resourcePack = ResourcePackLoader.getPackFor(modId)
                     .orElse(ResourcePackLoader.getPackFor("forge").
                             orElseThrow(()->new RuntimeException("Can't find forge, WHAT!")));
             try {
@@ -105,7 +105,7 @@ public class TabHeaderWidget extends FlatButtonWidget {
                     Minecraft.getInstance().getTextureManager().register(texture, new DynamicTexture( logo));
 //?}
 //? forge {
-/*                    texture = new ResourceLocation( "embeddium" , "logo/" + modId);
+                    /*texture = new ResourceLocation( "embeddium" , "logo/" + modId);
                     Minecraft.getInstance().textureManager.register(texture, new DynamicTexture(logo));
 *///?}
                 }

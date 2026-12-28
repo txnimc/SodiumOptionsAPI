@@ -1,7 +1,7 @@
 package toni.sodiumoptionsapi.mixin.sodium;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import toni.sodiumoptionsapi.legacy.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -51,7 +51,7 @@ public class FlatButtonWidgetOffsetMixin implements ILeftAlignOffsetAccessor {
         }
 //?}
 //? forge {
-/*    @Inject(method = "getLeftAlignedTextOffset", at = @At("HEAD"), cancellable = true, remap = false)
+    /*@Inject(method = "getLeftAlignedTextOffset", at = @At("HEAD"), cancellable = true, remap = false)
     public void getLeftOffset(CallbackInfoReturnable<Integer> cir) {
         cir.setReturnValue(sodiumOptionsAPI$leftAlignedTextOffset);
 *///?}

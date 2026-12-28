@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "${id}",
+  "version": "${version}",
+  "name": "${name}",
+  "description": "${description}",
+  "authors": ["${author}"],
+  "contact": { "homepage": "${homepage}" },
+  "license": "${license}",
+  "icon": "assets/sodium_options_api/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "main": ["toni.sodiumoptionsapi.platform.fabric.FabricEntry"],
+    "client": ["toni.sodiumoptionsapi.platform.fabric.FabricClientEntry"]
+  },
+  "mixins": ["sodium_options_api.mixins.json"],
+  "custom": { "modmenu": { "badges": ["library"] } },
+  "depends": {
+    "fabricloader": ">=${fabric_loader}",
+    "minecraft": "${mc_range}",
+    "fabric-api": "*",
+    "java": ">=${java}",
+    "sodium": ">=0.5.11 <0.6.0"
+  }
+}
