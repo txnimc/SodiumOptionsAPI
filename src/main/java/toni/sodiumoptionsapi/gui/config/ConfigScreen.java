@@ -10,12 +10,11 @@ import java.util.Map;
 import java.util.Set;
 import me.jellysquid.mods.sodium.client.SodiumClientMod;
 import me.jellysquid.mods.sodium.client.gui.SodiumGameOptions;
-import me.jellysquid.mods.sodium.client.gui.console.Console;
-import me.jellysquid.mods.sodium.client.gui.console.message.MessageLevel;
 import me.jellysquid.mods.sodium.client.gui.options.Option;
 import me.jellysquid.mods.sodium.client.gui.options.OptionFlag;
 import me.jellysquid.mods.sodium.client.gui.options.OptionPage;
 import me.jellysquid.mods.sodium.client.gui.options.storage.OptionStorage;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import toni.sodiumoptionsapi.legacy.GuiGraphics;
@@ -30,7 +29,7 @@ import org.lwjgl.glfw.GLFW;
 import toni.sodiumoptionsapi.SodiumOptionsAPI;
 
 /**
- * The video settings on Minecraft 1.20.1 in the layout newer Sodium versions have: mods and their pages on the left,
+ * The video settings in the layout newer Sodium versions have: mods and their pages on the left,
  * every option in one list, the tooltip beside it, search on top. Written from scratch after how that screen looks
  * and behaves in the game; it contains no code of Sodium 0.6 or later.
  */
@@ -95,6 +94,7 @@ public final class ConfigScreen extends Screen {
     private int sideTop;
     private boolean compact;
     private EditBox search;
+    private Component hint;
     private String query = "";
 
     private int contentHeight;
@@ -141,11 +141,10 @@ public final class ConfigScreen extends Screen {
 
         if (search != null) query = search.getValue();
         searchRight = donationShown() ? right - BAR - 3 - DONATE_WIDTH - 5 : right;
-        Component hint = toni.sodiumoptionsapi.legacy.LegacyText.translatable("sodium_options_api.search", "Search...");
+        hint = toni.sodiumoptionsapi.legacy.LegacyText.translatable("sodium_options_api.search", "Search...");
         search = new EditBox(font, left + 5, top + 6, searchRight - left - 10 - BAR, 10, hint);
         search.setBordered(false);
         search.setMaxLength(64);
-        search.setHint(hint.copy().withStyle(ChatFormatting.GRAY));
         search.setValue(query);
         search.setResponder(text -> {
             if (text.equals(query)) return;
@@ -154,6 +153,8 @@ public final class ConfigScreen extends Screen {
             fill();
         });
         addWidget(search);
+        // holding a key down repeats it
+        minecraft.keyboardHandler.setSendRepeatsToGui(true);
         fill();
     }
 
@@ -253,7 +254,7 @@ public final class ConfigScreen extends Screen {
     private List<Button> buttons() {
         List<Button> buttons = new ArrayList<>();
         if (donationShown()) {
-            buttons.add(new Button(right - BAR - 3 - DONATE_WIDTH, top, DONATE_WIDTH, Component.translatable("sodium.options.buttons.donate"), true,
+            buttons.add(new Button(right - BAR - 3 - DONATE_WIDTH, top, DONATE_WIDTH, toni.sodiumoptionsapi.legacy.LegacyText.translatable("sodium.options.buttons.donate", "Buy us a coffee!"), true,
                 () -> Util.getPlatform().openUri("https://caffeinemc.net/donate")));
             buttons.add(new Button(right - BAR, top, BAR, Component.literal("x"), true, this::hideDonation));
         }
@@ -264,23 +265,25 @@ public final class ConfigScreen extends Screen {
         int stepX = compact ? -(BUTTON_WIDTH + 5) : 0;
         int stepY = compact ? 0 : -(BAR + 5);
         buttons.add(new Button(x, y, BUTTON_WIDTH, CommonComponents.GUI_DONE, !changes, this::onClose));
-        buttons.add(new Button(x + stepX, y + stepY, BUTTON_WIDTH, Component.translatable("sodium.options.buttons.apply"), changes, this::apply));
-        if (changes) buttons.add(new Button(x + 2 * stepX, y + 2 * stepY, BUTTON_WIDTH, Component.translatable("sodium.options.buttons.undo"), true, this::undo));
+        buttons.add(new Button(x + stepX, y + stepY, BUTTON_WIDTH, toni.sodiumoptionsapi.legacy.LegacyText.translatable("sodium.options.buttons.apply", "Apply"), changes, this::apply));
+        if (changes) buttons.add(new Button(x + 2 * stepX, y + 2 * stepY, BUTTON_WIDTH, toni.sodiumoptionsapi.legacy.LegacyText.translatable("sodium.options.buttons.undo", "Undo"), true, this::undo));
         return buttons;
     }
 
     // ---- drawing
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
-        renderBackground(g);
+    public void render(PoseStack pose, int mouseX, int mouseY, float delta) {
+        GuiGraphics g = new GuiGraphics(pose);
+        renderBackground(pose);
         animate();
         if (mouseX != lastMouseX || mouseY != lastMouseY) keyRow = null;
         lastMouseX = mouseX;
         lastMouseY = mouseY;
 
         g.fill(left, top, searchRight, top + BAR, PANEL);
-        search.render(g, mouseX, mouseY, delta);
+        search.render(pose, mouseX, mouseY, delta);
+        if (search.getValue().isEmpty() && !search.isFocused()) g.drawString(font, hint, search.x, search.y, GRAY);
         drawSidebar(g, mouseX, mouseY);
         Row active = drawList(g, mouseX, mouseY, delta);
         for (Button b : buttons()) {
@@ -356,7 +359,7 @@ public final class ConfigScreen extends Screen {
             if (row == keyRow) g.renderOutline(row.x, row.y, row.width, Row.HEIGHT, line.theme().light());
         }
         g.pose().popPose();
-        for (HeadingAddon.Part part : parts) part.render(g, draggingBar ? -1000 : mouseX, mouseY, delta);
+        for (HeadingAddon.Part part : parts) part.render(g.pose(), draggingBar ? -1000 : mouseX, mouseY, delta);
         g.disableScissor();
 
         if (lines.isEmpty()) {
@@ -472,10 +475,10 @@ public final class ConfigScreen extends Screen {
             return true;
         }
         boolean inSearch = mouseX >= left && mouseX < searchRight && mouseY >= top && mouseY < top + BAR;
-        setFocused(inSearch ? search : null);
+        focusSearch(inSearch);
         if (inSearch) {
             if (button == 1) search.setValue("");
-            else search.mouseClicked(Mth.clamp(mouseX, search.getX(), search.getX() + search.getWidth() - 1), search.getY() + 1, button);
+            else search.mouseClicked(Mth.clamp(mouseX, search.x, search.x + search.getWidth() - 1), search.y + 1, button);
             return true;
         }
         if (overSidebar(mouseX, mouseY)) {
@@ -507,6 +510,11 @@ public final class ConfigScreen extends Screen {
             }
         }
         return false;
+    }
+
+    private void focusSearch(boolean focus) {
+        setFocused(focus ? search : null);
+        search.setFocus(focus);
     }
 
     /** Selects a page and scrolls to it. */
@@ -564,12 +572,12 @@ public final class ConfigScreen extends Screen {
     public boolean keyPressed(int key, int scanCode, int modifiers) {
         if (key == GLFW.GLFW_KEY_F && hasControlDown()) {
             keyRow = null;
-            setFocused(search);
+            focusSearch(true);
             return true;
         }
         if (search.isFocused()) {
             if (key == GLFW.GLFW_KEY_TAB || key == GLFW.GLFW_KEY_DOWN || key == GLFW.GLFW_KEY_ENTER) {
-                setFocused(null);
+                focusSearch(false);
                 return move(1);
             }
             if (search.keyPressed(key, scanCode, modifiers)) return true;
@@ -616,6 +624,11 @@ public final class ConfigScreen extends Screen {
     @Override
     public boolean shouldCloseOnEsc() {
         return !model.hasChanges();
+    }
+
+    @Override
+    public void removed() {
+        minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
     @Override
@@ -684,30 +697,32 @@ public final class ConfigScreen extends Screen {
         }
         if (minecraft.level != null) {
             if (flags.contains(OptionFlag.REQUIRES_RENDERER_RELOAD)) minecraft.levelRenderer.allChanged();
+            //? if >=1.17
             else if (flags.contains(OptionFlag.REQUIRES_RENDERER_UPDATE)) minecraft.levelRenderer.needsUpdate();
         }
         if (flags.contains(OptionFlag.REQUIRES_ASSET_RELOAD)) {
+            //? if >=1.19 {
             minecraft.updateMaxMipLevel(minecraft.options.mipmapLevels().get());
+            //?} else {
+            /*minecraft.updateMaxMipLevel(minecraft.options.mipmapLevels);
+            *///?}
             minecraft.delayTextureReload();
-        }
-        if (flags.contains(OptionFlag.REQUIRES_GAME_RESTART)) {
-            Console.instance().logMessage(MessageLevel.WARN, Component.translatable("sodium.console.game_restart"), 10.0);
         }
         for (OptionStorage<?> storage : storages) storage.save();
     }
 
     private static boolean donationShown() {
-        return !SodiumClientMod.options().notifications.hasClearedDonationButton;
+        return !SodiumClientMod.options().notifications.hideDonationButton;
     }
 
     private void hideDonation() {
         SodiumGameOptions options = SodiumClientMod.options();
-        options.notifications.hasClearedDonationButton = true;
+        options.notifications.hideDonationButton = true;
         try {
-            SodiumGameOptions.writeToDisk(options);
+            options.writeChanges();
         } catch (IOException e) {
             SodiumOptionsAPI.LOG.error("Could not save Sodium's settings", e);
         }
-        rebuildWidgets();
+        init(minecraft, width, height);
     }
 }

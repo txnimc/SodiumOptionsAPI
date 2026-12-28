@@ -1,0 +1,18 @@
+# The shader pack page in the new settings screen. Needs --sodium (Iris / Oculus).
+hud off
+wait 40
+java window 1280,720,3
+wait 10
+java options_open
+wait 10
+screen new_screen ConfigScreen
+shot 1_with_shader_page
+java page (shader packs)
+wait 20
+screen shader_screen ShaderPackScreen
+shot 2_shader_screen
+java key 256
+wait 5
+screen back ConfigScreen
+close
+logged director_ran /\[playtest\] finished/

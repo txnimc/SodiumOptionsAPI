@@ -23,9 +23,11 @@ import org.lwjgl.glfw.GLFW;
 import toni.sodiumoptionsapi.SodiumOptionsAPI;
 import toni.sodiumoptionsapi.api.options.EnumOptionBuilder;
 import toni.sodiumoptionsapi.api.options.ExternalButtonOptionBuilder;
+import toni.sodiumoptionsapi.api.options.IntegerOptionBuilder;
 import toni.sodiumoptionsapi.api.options.OptionBuilder;
 import toni.sodiumoptionsapi.api.options.OptionState;
 import toni.sodiumoptionsapi.api.options.StatefulOptionBuilder;
+import toni.sodiumoptionsapi.impl.legacy.OldOptions;
 import toni.sodiumoptionsapi.mixin.sodium.CyclingControlAccessor;
 import toni.sodiumoptionsapi.mixin.sodium.SliderControlAccessor;
 
@@ -171,7 +173,7 @@ abstract class Row {
 
         @Override
         Component name() {
-            return option.getName();
+            return OldOptions.name(option);
         }
 
         @Override
@@ -185,7 +187,10 @@ abstract class Row {
         @Override
         Component impact() {
             if (option.getImpact() == null) return null;
-            return Component.translatable("sodium.options.performance_impact_string", option.getImpact().getLocalizedName()).withStyle(ChatFormatting.GRAY);
+            Component impact = OldOptions.name(option.getImpact());
+            String key = "sodium.options.performance_impact_string"; // not in Sodium 0.2
+            MutableComponent text = Language.getInstance().has(key) ? Component.translatable(key, impact) : Component.literal("Performance Impact: ").append(impact);
+            return text.withStyle(ChatFormatting.GRAY);
         }
 
         @Override
@@ -237,7 +242,13 @@ abstract class Row {
             super(option, source, live);
             CyclingControlAccessor control = (CyclingControlAccessor) option.getControl();
             values = control.sodiumOptionsAPI$allowedValues();
+            //? if >=1.17 || forge {
             names = control.sodiumOptionsAPI$names();
+            //?} else {
+            /*String[] plain = control.sodiumOptionsAPI$names();
+            names = new Component[plain.length];
+            for (int i = 0; i < plain.length; i++) names[i] = Component.literal(plain[i]);
+            *///?}
         }
 
         @SuppressWarnings({"unchecked", "rawtypes"})
@@ -292,7 +303,8 @@ abstract class Row {
 
         @Override
         int drawControl(GuiGraphics g, Font font, Theme theme, boolean active) {
-            Component text = ((SliderControlAccessor) option.getControl()).sodiumOptionsAPI$mode().format(option.getValue());
+            Component text = source instanceof IntegerOptionBuilder integer ? integer.formatter().apply(option.getValue())
+                : Component.literal(((SliderControlAccessor) option.getControl()).sodiumOptionsAPI$mode().format(option.getValue()));
             int w = font.width(text);
             if (!active) {
                 g.drawString(font, text, right() - w, y + 5, WHITE);
@@ -363,7 +375,7 @@ abstract class Row {
                 super.draw(g, theme, mouseX, mouseY, delta, active);
                 return;
             }
-            element.render(g, mouseX, mouseY, delta);
+            element.render(g.pose(), mouseX, mouseY, delta);
         }
 
         @Override
@@ -393,11 +405,7 @@ abstract class Row {
 
         @Override
         boolean key(int key, int scanCode, int modifiers) {
-            if (element == null) return false;
-            element.setFocused(true);
-            boolean used = element.keyPressed(key, scanCode, modifiers);
-            element.setFocused(false);
-            return used;
+            return element != null && element.keyPressed(key, scanCode, modifiers);
         }
     }
 

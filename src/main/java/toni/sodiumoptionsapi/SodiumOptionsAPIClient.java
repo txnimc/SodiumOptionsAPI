@@ -9,7 +9,7 @@ public final class SodiumOptionsAPIClient {
 
     public static void init() {
         testPage();
-        // 1.20.1: everything registered with SodiumOptions becomes Sodium 0.5 / Embeddium pages
+        // everything registered with SodiumOptions becomes Sodium / Embeddium pages
         toni.sodiumoptionsapi.impl.legacy.LegacyOptionsBridge.init();
         SodiumOptionsAPI.LOG.info("{} client ready", SodiumOptionsAPI.NAME);
     }

@@ -1,157 +1,94 @@
 package toni.sodiumoptionsapi.gui;
 
+//? fabric {
 import com.mojang.blaze3d.platform.NativeImage;
-import net.caffeinemc.mods.sodium.api.util.ColorARGB;
-import net.minecraft.client.Minecraft;
-import toni.sodiumoptionsapi.legacy.GuiGraphics;
-import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.PackResources;
-import net.minecraft.server.packs.repository.Pack;
-import net.minecraft.server.packs.repository.PackSource;
-import net.minecraft.server.packs.resources.IoSupplier;
-
-import toni.sodiumoptionsapi.SodiumOptionsAPI;
-import toni.sodiumoptionsapi.mixin.sodium.FlatButtonWidgetAccessor;
-import toni.sodiumoptionsapi.util.ILeftAlignOffsetAccessor;
-
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.*;
-import java.util.stream.Collectors;
-
-import me.jellysquid.mods.sodium.client.gui.widgets.FlatButtonWidget;
+import java.util.HashSet;
+import java.util.Optional;
+import java.util.Set;
+import me.jellysquid.mods.sodium.client.gui.widgets.AbstractWidget;
 import me.jellysquid.mods.sodium.client.util.Dim2i;
-
-//? fabric {
 import net.fabricmc.loader.api.FabricLoader;
-//?}
-//? forge {
-/*import net.minecraftforge.resource.PathPackResources;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.resource.ResourcePackLoader;
-*///?}
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
+import toni.sodiumoptionsapi.SodiumOptionsAPI;
+import toni.sodiumoptionsapi.legacy.GuiGraphics;
 
-public class TabHeaderWidget extends FlatButtonWidget {
-    private static final ResourceLocation FALLBACK_LOCATION =  new ResourceLocation ("textures/misc/unknown_pack.png");
-
+/** A mod's name and icon in the tab list. Draws itself: the buttons of these Sodium versions have no styles. */
+public class TabHeaderWidget extends AbstractWidget {
+    private static final ResourceLocation FALLBACK_LOCATION = new ResourceLocation("textures/misc/unknown_pack.png");
     private static final Set<String> erroredLogos = new HashSet<>();
+
+    private final Dim2i dim;
+    private final Component label;
+    private final Runnable action;
     private final ResourceLocation logoTexture;
-    private final boolean isTitle;
+    private boolean selected;
 
-    public static MutableComponent getLabel(String modId, boolean underline ) {
-        return (switch(modId) {
-            // TODO handle long mod names better, this is the only one we know of right now
-            case "sspb" -> Component.literal("SSPB");
-            default -> idComponent(modId);
-        }).withStyle(s -> s.withUnderlined(underline));
-    }
-
-    static MutableComponent idComponent(String namespace) {
-        return Component.literal(getModName(namespace));
+    public static MutableComponent getLabel(String modId, boolean underline) {
+        // TODO handle long mod names better, this is the only one we know of right now
+        String name = modId.equals("sspb") ? "SSPB" : getModName(modId);
+        return Component.literal(name).withStyle(s -> underline ? s.applyFormat(net.minecraft.ChatFormatting.UNDERLINE) : s);
     }
 
     public static String getModName(String modId) {
-
-//? fabric {
         return FabricLoader.getInstance().getModContainer(modId).map(container -> container.getMetadata().getName()).orElse(modId);
-//?}
-//? forge {
-        /*return ModList.get().getModContainerById(modId).map(container -> container.getModInfo().getDisplayName()).orElse(modId);
-*///?}
-
     }
 
     public TabHeaderWidget(Dim2i dim, String modId, Runnable action) {
-        super(dim, getLabel(modId, action == null), action == null ? () -> { } : action);
+        this.dim = dim;
+        this.label = getLabel(modId, false);
+        this.action = action;
+        this.logoTexture = loadLogo(modId);
+    }
 
-        isTitle = action == null;
-
-//? fabric {
-        Optional<Path> logoFile = erroredLogos.contains(modId) ? Optional.empty() : FabricLoader.getInstance().getModContainer(modId).flatMap(c -> c.getMetadata().getIconPath(32).flatMap(c::findPath));
-//?}
-//? forge {
-        /*Optional<String> logoFile = erroredLogos.contains(modId) ? Optional.empty() : ModList.get().getModContainerById(modId).flatMap(c -> c.getModInfo().getLogoFile());
-*///?}
-
-        ResourceLocation texture = null;
-        if(logoFile.isPresent()) {
-
-//? fabric {
-            try(InputStream is = Files.newInputStream(logoFile.get())) {
-                if (is != null) {
-                    NativeImage logo = NativeImage.read(is);
-//?}
-//? forge {
-            /*final PathPackResources resourcePack = ResourcePackLoader.getPackFor(modId)
-                    .orElse(ResourcePackLoader.getPackFor("forge").
-                            orElseThrow(()->new RuntimeException("Can't find forge, WHAT!")));
-            try {
-                var paths = Arrays.stream(logoFile.get().split("/")).map(s -> s.toLowerCase()).toArray(String[]::new);
-                IoSupplier<InputStream> logoResource = resourcePack.getRootResource(paths);
-                if (logoResource != null) {
-                    NativeImage logo = NativeImage.read(logoResource.get());
-*///?}
-                    if(logo.getWidth() != logo.getHeight()) {
-                        logo.close();
-                        throw new IOException("Logo " + logoFile.get() + " for " + modId + " is not square");
-                    }
-//? fabric {
-                    texture =  new ResourceLocation ("sodium", "logo/" + modId);
-                    Minecraft.getInstance().getTextureManager().register(texture, new DynamicTexture( logo));
-//?}
-//? forge {
-                    /*texture = new ResourceLocation( "embeddium" , "logo/" + modId);
-                    Minecraft.getInstance().textureManager.register(texture, new DynamicTexture(logo));
-*///?}
-                }
-            } catch(IOException e) {
-                erroredLogos.add(modId);
-                SodiumOptionsAPI.LOGGER.error("Exception reading logo for " + modId, e);
+    private static ResourceLocation loadLogo(String modId) {
+        Optional<Path> logoFile = erroredLogos.contains(modId) ? Optional.empty()
+            : FabricLoader.getInstance().getModContainer(modId).flatMap(c -> c.getMetadata().getIconPath(32).flatMap(c::findPath));
+        if (logoFile.isEmpty()) return FALLBACK_LOCATION;
+        try (InputStream is = Files.newInputStream(logoFile.get())) {
+            NativeImage logo = NativeImage.read(is);
+            if (logo.getWidth() != logo.getHeight()) {
+                logo.close();
+                throw new IOException("Logo " + logoFile.get() + " for " + modId + " is not square");
             }
-
+            ResourceLocation texture = new ResourceLocation("sodium", "logo/" + modId);
+            Minecraft.getInstance().getTextureManager().register(texture, new DynamicTexture(logo));
+            return texture;
+        } catch (IOException e) {
+            erroredLogos.add(modId);
+            SodiumOptionsAPI.LOGGER.error("Exception reading logo for " + modId, e);
+            return FALLBACK_LOCATION;
         }
-
-        this.setStyle(getStyle());
-        this.logoTexture = texture;
     }
 
-    public FlatButtonWidget.Style getStyle() {
-        FlatButtonWidget.Style style = new FlatButtonWidget.Style();
-        style.bgHovered = isTitle ? ColorARGB.pack(0, 0, 0, 140) : -536870912;
-        style.bgDefault = ColorARGB.pack(0, 0, 0, 140);
-        style.bgDisabled = 1610612736;
-        style.textDefault = -1;
-        style.textDisabled = -1862270977;
-        return style;
-    }
-
-//    @Override
-//    protected int getLeftAlignedTextOffset() {
-//        return super.getLeftAlignedTextOffset() + Minecraft.getInstance().font.lineHeight;
-//    }
-//
-    protected boolean isHovered(int mouseX, int mouseY) {
-        return false;
+    public void setSelected(boolean selected) {
+        this.selected = selected;
     }
 
     @Override
-    public void render(GuiGraphics drawContext, int mouseX, int mouseY, float delta) {
-        ((ILeftAlignOffsetAccessor) this).sodiumOptionsAPI$setLeftAlignOffset(20);
-        super.render(drawContext, mouseX, mouseY, delta);
+    public void render(PoseStack pose, int mouseX, int mouseY, float delta) {
+        GuiGraphics g = new GuiGraphics(pose);
+        g.fill(dim.x(), dim.y(), dim.getLimitX(), dim.getLimitY(), 0x8C000000);
+        g.drawString(font, label, dim.x() + 20, dim.getCenterY() - 4, 0xFFFFFFFF);
+        if (selected) g.fill(dim.x(), dim.getLimitY() - 1, dim.getLimitX(), dim.getLimitY(), 0xFF94E4D3);
+        int size = font.lineHeight;
+        g.blit(logoTexture, dim.x() + 5, dim.getCenterY() - size / 2, 0.0f, 0.0f, size, size, size, size);
+    }
 
-        var dim = ((FlatButtonWidgetAccessor)this).getDim();
-        //var extraHeight = logoTexture.getPath().equals("logo/sodium") ? 0 : 4;
-        //drawContext.fillGradient(dim.x(), dim.y() + 3, dim.x() + dim.width(), dim.y() + dim.height(), ColorARGB.pack(0, 0, 0, 0), ColorARGB.pack(0, 0, 0, 140));
-        //drawContext.fill(dim.x(), dim.y() + extraHeight, dim.x() + dim.width(), dim.y() + dim.height(), ColorARGB.pack(0, 0, 0, 140));
-
-        ResourceLocation icon = Objects.requireNonNullElse(this.logoTexture, FALLBACK_LOCATION);
-        int fontHeight = Minecraft.getInstance().font.lineHeight;
-        int imgY = ((FlatButtonWidgetAccessor)this).getDim().getCenterY() - (fontHeight / 2) ;
-        drawContext.blit( icon, ((FlatButtonWidgetAccessor)this).getDim().x() + 5, imgY, 0.0f, 0.0f, fontHeight, fontHeight, fontHeight, fontHeight);
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button != 0 || !dim.containsCursor(mouseX, mouseY)) return false;
+        action.run();
+        playClickSound();
+        return true;
     }
 }
+//?}

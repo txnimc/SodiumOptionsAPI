@@ -17,9 +17,8 @@ import toni.sodiumoptionsapi.impl.legacy.LegacyOptionsBridge;
 import toni.sodiumoptionsapi.util.IOptionGroupIdAccessor;
 
 /**
- * Minecraft 1.20.1 only (left out of newer targets, see mod.gradle.kts). Playtest checks for Sodium 0.5 / Embeddium
- * (dev/playtest/client/options_legacy.txt): the same names as SodiumChecks, going through the old option objects the
- * way the old screen does. Every check builds the pages again, like opening the screen.
+ * Playtest checks for old Sodium / Embeddium (dev/playtest/client/options_legacy.txt), going through the old option
+ * objects the way the old screen does. Every check builds the pages again, like opening the screen.
  */
 public final class LegacyChecks {
     private LegacyChecks() {
@@ -40,13 +39,13 @@ public final class LegacyChecks {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void register() {
-        // java options_page  -> the test page is built, with these options (the button is left out on 1.20.1)
+        // java options_page  -> the test page is built, with these options (the button is left out)
         ol1v3.comparator.api.Checks.register("options_page", () -> {
             OptionPage page = build();
             if (page == null) return ol1v3.comparator.api.Checks.result(false, "no page of " + SelfTest.TEST_MOD + " (bridge added " + LegacyOptionsBridge.addedPages + " pages)");
             List<String> names = new ArrayList<>();
-            for (OptionGroup g : page.getGroups()) for (Option<?> o : g.getOptions()) names.add(o.getName().getString());
-            return ol1v3.comparator.api.Checks.result(names.size() == 4, "page '" + page.getName().getString() + "', " + page.getGroups().size() + " groups: " + names);
+            for (OptionGroup g : page.getGroups()) for (Option<?> o : g.getOptions()) names.add(toni.sodiumoptionsapi.impl.legacy.OldOptions.name(o).getString());
+            return ol1v3.comparator.api.Checks.result(names.size() == 4, "page '" + toni.sodiumoptionsapi.impl.legacy.OldOptions.name(page).getString() + "', " + page.getGroups().size() + " groups: " + names);
         });
 
         // java options_open  -> the settings screen on the test page (for a screenshot)
@@ -54,8 +53,7 @@ public final class LegacyChecks {
             OptionPage page = build();
             if (page == null) return ol1v3.comparator.api.Checks.result(false, "no page");
             String selected = "tab not selected";
-            for (String screen : new String[] {"me.flashyreese.mods.reeses_sodium_options.client.gui.SodiumVideoOptionsScreen",
-                "org.embeddedt.embeddium.gui.EmbeddiumVideoOptionsScreen"}) {
+            for (String screen : new String[] {"me.flashyreese.mods.reeses_sodium_options.client.gui.SodiumVideoOptionsScreen"}) {
                 try {
                     Field f = Class.forName(screen).getDeclaredField("tabFrameSelectedTab");
                     f.setAccessible(true);
@@ -64,12 +62,7 @@ public final class LegacyChecks {
                 } catch (ReflectiveOperationException | LinkageError ignored) {
                 }
             }
-            //? fabric {
-            Minecraft.getInstance().setScreen(SodiumOptionsGUI.createScreen(null));
-            //?}
-            //? forge {
-            /*Minecraft.getInstance().setScreen(new SodiumOptionsGUI(null));
-*///?}
+            Minecraft.getInstance().setScreen(new SodiumOptionsGUI(null));
             return ol1v3.comparator.api.Checks.result(true, "opened, " + selected);
         });
 

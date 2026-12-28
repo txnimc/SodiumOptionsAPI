@@ -8,7 +8,7 @@ import java.util.Properties;
 import toni.sodiumoptionsapi.SodiumOptionsAPI;
 import toni.sodiumoptionsapi.platform.Platform;
 
-/** {@code config/sodium_options_api.properties}: which settings screen Minecraft 1.20.1 shows. */
+/** {@code config/sodium_options_api.properties}: which settings screen the game shows. */
 public final class ScreenSettings {
     private static final String KEY = "new_settings_screen";
     private static Boolean enabled;

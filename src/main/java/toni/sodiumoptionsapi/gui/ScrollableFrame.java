@@ -1,16 +1,13 @@
 package toni.sodiumoptionsapi.gui;
 
+//? fabric {
+import com.mojang.blaze3d.vertex.PoseStack;
 import toni.sodiumoptionsapi.legacy.GuiGraphics;
 
 import java.util.concurrent.atomic.AtomicReference;
 
-//? fabric {
 import me.flashyreese.mods.reeses_sodium_options.client.gui.Dim2iExtended;
 import me.flashyreese.mods.reeses_sodium_options.client.gui.frame.components.ScrollBarComponent;
-//?}
-//? forge {
-/*import org.embeddedt.embeddium.gui.frame.components.ScrollBarComponent;
-*///?}
 
 import me.jellysquid.mods.sodium.client.gui.options.control.ControlElement;
 import me.jellysquid.mods.sodium.client.util.Dim2i;
@@ -41,12 +38,7 @@ public class ScrollableFrame extends AbstractFrame {
     public void setupFrame(AtomicReference<Integer> verticalScrollBarOffset, AtomicReference<Integer> horizontalScrollBarOffset) {
         int maxWidth = 0;
         int maxHeight = 0;
-//? fabric {
         if (!( (Dim2iExtended) (Object)  this.dim).canFitDimension(this.frame.dim)) {
-//?}
-//? forge {
-        /*if (!( this.dim).canFitDimension(this.frame.dim)) {
-*///?}
 
             if (this.dim.getLimitX() < this.frame.dim.getLimitX()) {
                 int value = this.frame.dim.x() - this.dim.x() + this.frame.dim.width();
@@ -109,7 +101,7 @@ public class ScrollableFrame extends AbstractFrame {
 
         if (this.canScrollHorizontal) {
 
-            this.verticalScrollBar.updateThumbPosition();
+            this.horizontalScrollBar.updateThumbPosition();
 
         }
 
@@ -158,28 +150,27 @@ public class ScrollableFrame extends AbstractFrame {
     }
 
     @Override
-    public void render(GuiGraphics drawContext, int mouseX, int mouseY, float delta) {
+    public void render(PoseStack pose, int mouseX, int mouseY, float delta) {
+        GuiGraphics drawContext = new GuiGraphics(pose);
         if (this.canScrollHorizontal || this.canScrollVertical) {
-            if (this.renderOutline) {
-                this.drawBorder(drawContext, this.dim.x(), this.dim.y(), this.dim.getLimitX(), this.dim.getLimitY(), 0xFFAAAAAA);
-            }
+            this.drawOutline(pose);
             boolean mouseInViewport = this.viewPortDimension.containsCursor(mouseX, mouseY);
             drawContext.enableScissor(this.viewPortDimension.x(), this.viewPortDimension.y(), this.viewPortDimension.getLimitX(), this.viewPortDimension.getLimitY());
             drawContext.pose().pushPose();
             drawContext.pose().translate(applyOffset(this.horizontalScrollBar, 0, true), applyOffset(this.verticalScrollBar, 0, true), 0);
-            super.render(drawContext, mouseInViewport ? (int)applyOffset(this.horizontalScrollBar, mouseX, false) : -1, mouseInViewport ? (int)applyOffset(this.verticalScrollBar, mouseY, false) : -1, delta);
+            super.render(pose, mouseInViewport ? (int)applyOffset(this.horizontalScrollBar, mouseX, false) : -1, mouseInViewport ? (int)applyOffset(this.verticalScrollBar, mouseY, false) : -1, delta);
             drawContext.pose().popPose();
             drawContext.disableScissor();
         } else {
-            super.render(drawContext, mouseX, mouseY, delta);
+            super.render(pose, mouseX, mouseY, delta);
         }
 
         if (this.canScrollHorizontal) {
-            this.horizontalScrollBar.render(drawContext, mouseX, mouseY, delta);
+            this.horizontalScrollBar.render(pose, mouseX, mouseY, delta);
         }
 
         if (this.canScrollVertical) {
-            this.verticalScrollBar.render(drawContext, mouseX, mouseY, delta);
+            this.verticalScrollBar.render(pose, mouseX, mouseY, delta);
         }
     }
 
@@ -240,3 +231,4 @@ public class ScrollableFrame extends AbstractFrame {
         }
     }
 }
+//?}

@@ -37,9 +37,8 @@ import toni.sodiumoptionsapi.api.options.StatefulOptionBuilder;
 import toni.sodiumoptionsapi.util.IOptionGroupIdAccessor;
 
 /**
- * Minecraft 1.20.1 only (this file is left out of newer targets, see mod.gradle.kts): turns everything registered
- * with {@link SodiumOptions} into Sodium 0.5 / Embeddium option pages, each time the settings screen is built
- * ({@link OptionGUIConstruction}). The classes used are the ones Sodium 0.5 and Embeddium share.
+ * Turns everything registered with {@link SodiumOptions} into Sodium 0.4 / 0.2 / Embeddium option pages, each time the settings screen is built
+ * ({@link OptionGUIConstruction}). {@link OldOptions} has what differs between them.
  *
  * <p>The new settings screen (gui/config) shows all of a registration, with the help of {@link #info}. What the old
  * screens can't do: a group heading, a button that opens a screen (left out), a tooltip or an
@@ -121,7 +120,7 @@ public final class LegacyOptionsBridge {
                 byBuilder.put(group, done);
             }
         }
-        OptionPage built = new OptionPage(page.name(), ImmutableList.copyOf(groups));
+        OptionPage built = OldOptions.page(page.name(), ImmutableList.copyOf(groups));
         ((IOptionGroupIdAccessor) built).sodiumOptionsAPI$setId(OptionIdentifier.create(page.id()));
         return built;
     }
@@ -135,7 +134,7 @@ public final class LegacyOptionsBridge {
         if (option instanceof IntegerOptionBuilder integer) {
             var formatter = integer.formatter();
             return stateful(int.class, integer, state, storages)
-                .setControl(o -> new SliderControl(o, integer.min(), integer.max(), integer.step(), formatter::apply))
+                .setControl(o -> new SliderControl(o, integer.min(), integer.max(), integer.step(), value -> formatter.apply(value).getString()))
                 .build();
         }
         if (option instanceof EnumOptionBuilder<?> enumeration) {
@@ -145,8 +144,13 @@ public final class LegacyOptionsBridge {
             Set allowed = raw.allowedValues();
             OptionImpl.Builder builder = stateful(type, raw, state, storages);
             if (allowed.size() == all.length) {
+                //? if >=1.17 || forge {
                 Component[] names = new Component[all.length];
                 for (int i = 0; i < all.length; i++) names[i] = (Component) raw.elementNameProvider().apply(all[i]);
+                //?} else {
+                /*String[] names = new String[all.length];
+                for (int i = 0; i < all.length; i++) names[i] = ((Component) raw.elementNameProvider().apply(all[i])).getString();
+                *///?}
                 builder.setControl(o -> new CyclingControl((Option) o, type, names));
             } else {
                 Enum[] values = (Enum[]) java.lang.reflect.Array.newInstance(type, allowed.size());
@@ -166,8 +170,13 @@ public final class LegacyOptionsBridge {
         var load = option.load();
         Component tooltip = option.tooltipProvider() != null ? option.tooltipProvider().apply(load.get()) : option.tooltip();
         OptionImpl.Builder<Object, V> builder = OptionImpl.createBuilder(type, storage)
+            //? if >=1.17 || forge {
             .setName(option.name())
             .setTooltip(tooltip != null ? tooltip : Component.empty())
+            //?} else {
+            /*.setName(option.name().getString())
+            .setTooltip(tooltip != null ? tooltip.getString() : "")
+            *///?}
             .setBinding((data, value) -> save.accept(value), data -> load.get())
             .setEnabled(option.enabledProvider() != null ? option.enabledProvider().apply(state) : option.enabled());
         if (option.impact() != null) builder.setImpact(impact(option.impact()));
@@ -175,7 +184,12 @@ public final class LegacyOptionsBridge {
         for (OptionFlag flag : option.flags()) {
             switch (flag) {
                 case REQUIRES_RENDERER_RELOAD -> flags.add(me.jellysquid.mods.sodium.client.gui.options.OptionFlag.REQUIRES_RENDERER_RELOAD);
+                //? if >=1.17 {
                 case REQUIRES_RENDERER_UPDATE -> flags.add(me.jellysquid.mods.sodium.client.gui.options.OptionFlag.REQUIRES_RENDERER_UPDATE);
+                //?} else {
+                /*// Sodium 0.2 has no smaller update
+                case REQUIRES_RENDERER_UPDATE -> flags.add(me.jellysquid.mods.sodium.client.gui.options.OptionFlag.REQUIRES_RENDERER_RELOAD);
+                *///?}
                 case REQUIRES_ASSET_RELOAD -> flags.add(me.jellysquid.mods.sodium.client.gui.options.OptionFlag.REQUIRES_ASSET_RELOAD);
                 case REQUIRES_GAME_RESTART -> flags.add(me.jellysquid.mods.sodium.client.gui.options.OptionFlag.REQUIRES_GAME_RESTART);
                 case REQUIRES_VIDEOMODE_RELOAD -> { }

@@ -17,9 +17,8 @@ import java.nio.file.Files;
 import net.fabricmc.loader.api.FabricLoader;
 //?}
 //? forge {
-/*import net.minecraft.server.packs.resources.IoSupplier;
+/*import java.nio.file.Files;
 import net.minecraftforge.fml.ModList;
-import net.minecraftforge.resource.ResourcePackLoader;
 *///?}
 
 /** Name, version, icon and colors of a mod in the list: from its SodiumOptions registration, else from the loader. */
@@ -36,13 +35,12 @@ record ModDetails(String name, String version, ResourceLocation icon, boolean ti
         if (isSodium(modId)) {
             //? fabric {
             ResourceLocation logo = new ResourceLocation(SodiumOptionsAPI.MOD_ID, "textures/sodium_options_api/gui/logo_transparent.png");
-            String id = "sodium";
-            //?}
-            //? forge {
-            /*ResourceLocation logo = new ResourceLocation("embeddium", "textures/embeddium/gui/logo_transparent.png");
-            String id = "embeddium";
-*///?}
-            return new ModDetails(loaderName(id), loaderVersion(id), logo, true, Theme.SODIUM);
+            return new ModDetails(loaderName("sodium"), loaderVersion("sodium"), logo, true, Theme.SODIUM);
+            //?} else {
+            /*// this old Embeddium has no such logo in one color, only its mod icon
+            ResourceLocation logo = LOADER_ICONS.computeIfAbsent("embeddium", ModDetails::loaderIcon);
+            return new ModDetails(loaderName("embeddium"), loaderVersion("embeddium"), logo, false, Theme.SODIUM);
+            *///?}
         }
         String name = options != null && options.name() != null ? options.name() : loaderName(modId);
         String version = options != null && options.version() != null ? options.version() : loaderVersion(modId);
@@ -52,13 +50,14 @@ record ModDetails(String name, String version, ResourceLocation icon, boolean ti
     }
 
     void drawIcon(GuiGraphics g, int x, int y, int size) {
-        if (theme == Theme.SODIUM) {
+        if (theme == Theme.SODIUM && tinted) {
             // that logo has wide empty borders
             int grow = Math.round(size * 0.2F);
             x -= grow;
             y -= grow;
             size += 2 * grow;
         }
+        g.bind(icon); // loads it on 1.16.5, where getTexture does not
         Minecraft.getInstance().getTextureManager().getTexture(icon).setFilter(true, false);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
@@ -109,11 +108,14 @@ record ModDetails(String name, String version, ResourceLocation icon, boolean ti
         return path.isPresent() ? Files.newInputStream(path.get()) : null;
         //?}
         //? forge {
-        /*var logo = ModList.get().getModContainerById(modId).flatMap(c -> c.getModInfo().getLogoFile());
-        var pack = ResourcePackLoader.getPackFor(modId);
-        if (logo.isEmpty() || logo.get().isBlank() || pack.isEmpty()) return null;
-        IoSupplier<InputStream> file = pack.get().getRootResource(logo.get().split("/"));
-        return file != null ? file.get() : null;
+        /*var info = ModList.get().getModContainerById(modId).map(c -> (net.minecraftforge.fml.loading.moddiscovery.ModInfo) c.getModInfo()).orElse(null);
+        var owner = ModList.get().getModFileById(modId);
+        if (info == null || owner == null) return null;
+        // some mods name it for the whole file, not for the mod
+        String logo = info.getLogoFile().orElse("");
+        if (logo.isBlank()) return null;
+        var file = owner.getFile().findResource(logo);
+        return Files.exists(file) ? Files.newInputStream(file) : null;
 *///?}
     }
 }

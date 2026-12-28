@@ -9,14 +9,13 @@ import net.minecraft.client.gui.screens.Screen;
 import toni.sodiumoptionsapi.SodiumOptionsAPI;
 
 /**
- * Shows {@link ConfigScreen} in place of the settings screens of Sodium 0.5, Reese's Sodium Options and Embeddium.
+ * Shows {@link ConfigScreen} in place of the settings screens of Sodium 0.4 and 0.2, Reese's Sodium Options and Embeddium.
  * Those are still constructed, as that is when every mod adds its pages; the new screen takes the finished pages.
  */
 public final class ConfigScreens {
     private static final Set<String> REPLACED = Set.of(
         "me.jellysquid.mods.sodium.client.gui.SodiumOptionsGUI",
-        "me.flashyreese.mods.reeses_sodium_options.client.gui.SodiumVideoOptionsScreen",
-        "org.embeddedt.embeddium.gui.EmbeddiumVideoOptionsScreen");
+        "me.flashyreese.mods.reeses_sodium_options.client.gui.SodiumVideoOptionsScreen");
 
     private static final List<HeadingAddon> ADDONS = new CopyOnWriteArrayList<>();
 
@@ -44,7 +43,7 @@ public final class ConfigScreens {
         }
     }
 
-    /** All three classes use the same names for their own fields, which no loader renames. */
+    /** Both classes use the same names for their own fields, which no loader renames. */
     private static Object read(Screen screen, String field) throws ReflectiveOperationException {
         Field f = screen.getClass().getDeclaredField(field);
         f.setAccessible(true);

@@ -100,7 +100,9 @@ public class OptionIdGenerator {
                     return MOD_ID_FROM_URL_CACHE.get(Paths.get(url.toURI()));
                 }
             }
-        } catch(URISyntaxException ignored) {}
+        } catch(URISyntaxException | RuntimeException ignored) {
+            // not a file: Forge has url types of its own
+        }
         return null;
     }
 
@@ -117,6 +119,17 @@ public class OptionIdGenerator {
             }
         }
 //?}
+//? forge {
+        /*if(id == null) {
+            String file = clz.getName().replace('.', '/') + ".class";
+            for(var info : ModList.get().getModFiles()) {
+                if(!info.getMods().isEmpty() && java.nio.file.Files.exists(info.getFile().findResource(file))) {
+                    id = info.getMods().get(0).getModId();
+                    break;
+                }
+            }
+        }
+        *///?}
         return id;
     }
 
@@ -127,21 +140,19 @@ public class OptionIdGenerator {
         "me.flashyreese.mods.reeses_sodium_options.client.gui.SodiumVideoOptionsScreen",
         "org.embeddedt.embeddium.gui.EmbeddiumVideoOptionsScreen");
 
-    private static boolean buildsPages(StackWalker.StackFrame frame) {
+    private static boolean buildsPages(StackTraceElement frame) {
         return frame.getMethodName().equals("<init>") && SETTINGS_SCREENS.contains(frame.getClassName());
     }
 
     public static <T> OptionIdentifier<T> generateId(String path) {
-        var modId = StackWalker.getInstance().walk(frameStream -> {
-            return frameStream
-                    .takeWhile(frame -> !buildsPages(frame))
-                    .map(StackWalker.StackFrame::getClassName)
-                    .filter(OptionIdGenerator::isAllowedClass)
-                    .flatMap(OptionIdGenerator::streamFromName)
-                    .map(OptionIdGenerator::modOf)
-                    .filter(Objects::nonNull)
-                    .findFirst();
-        });
-        return modId.filter(id -> !id.equals("minecraft")).map(s -> (OptionIdentifier<T>) OptionIdentifier.create(s, path)).orElse(null);
+        // no StackWalker: 1.16.5 runs on Java 8
+        for(StackTraceElement frame : new Throwable().getStackTrace()) {
+            if(buildsPages(frame)) break;
+            if(!isAllowedClass(frame.getClassName())) continue;
+            String modId = streamFromName(frame.getClassName()).map(OptionIdGenerator::ownerOf).filter(Objects::nonNull).findFirst().orElse(null);
+            if(modId == null) continue;
+            return modId.equals("minecraft") ? null : (OptionIdentifier<T>) OptionIdentifier.create(modId, path);
+        }
+        return null;
     }
 }

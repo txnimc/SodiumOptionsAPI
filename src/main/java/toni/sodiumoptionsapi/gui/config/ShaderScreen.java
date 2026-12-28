@@ -2,9 +2,9 @@ package toni.sodiumoptionsapi.gui.config;
 
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.contents.TranslatableContents;
 import toni.sodiumoptionsapi.SodiumOptionsAPI;
 import toni.sodiumoptionsapi.platform.Platform;
+import toni.sodiumoptionsapi.util.Texts;
 
 /** Iris and Oculus: their shader pack screen, through the API class both ship (by name, as neither is required). */
 final class ShaderScreen {
@@ -21,7 +21,9 @@ final class ShaderScreen {
 
     /** The page Iris adds to Sodium's own screen: it has no options, and only opens the shader pack screen. */
     static boolean isShaderPage(Component name) {
-        return name.getContents() instanceof TranslatableContents text && text.getKey().equals(TITLE_KEY);
+        String key = Texts.key(name);
+        // plain text in Sodium 0.2: already translated
+        return key != null ? key.equals(TITLE_KEY) : name.getString().equals(Component.translatable(TITLE_KEY).getString());
     }
 
     static Screen create(Screen parent) {

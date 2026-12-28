@@ -1,12 +1,12 @@
 package toni.sodiumoptionsapi.gui;
 
+//? fabric {
 import com.google.common.collect.ImmutableListMultimap;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.MultimapBuilder;
 
-import net.caffeinemc.mods.sodium.api.util.ColorARGB;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
-import toni.sodiumoptionsapi.legacy.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.apache.commons.lang3.Validate;
@@ -16,26 +16,9 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
-//? fabric {
 import me.flashyreese.mods.reeses_sodium_options.client.gui.FlatButtonWidgetExtended;
-import me.flashyreese.mods.reeses_sodium_options.client.gui.Point2i;
 import me.flashyreese.mods.reeses_sodium_options.client.gui.frame.tab.Tab;
 import me.flashyreese.mods.reeses_sodium_options.compat.IrisCompat;
-import me.flashyreese.mods.reeses_sodium_options.client.gui.SodiumVideoOptionsScreen;
-import me.flashyreese.mods.reeses_sodium_options.client.gui.frame.BasicFrame;
-import me.flashyreese.mods.reeses_sodium_options.client.gui.frame.components.SearchTextFieldComponent;
-import me.flashyreese.mods.reeses_sodium_options.client.gui.frame.tab.Tab;
-import me.flashyreese.mods.reeses_sodium_options.compat.IrisCompat;
-//?}
-//? forge {
-/*import org.embeddedt.embeddium.gui.EmbeddiumVideoOptionsScreen;
-import org.embeddedt.embeddium.gui.frame.AbstractFrame;
-import org.embeddedt.embeddium.gui.frame.BasicFrame;
-import org.embeddedt.embeddium.gui.frame.components.SearchTextFieldComponent;
-import org.embeddedt.embeddium.gui.frame.tab.Tab;
-import org.embeddedt.embeddium.render.ShaderModBridge;
-import org.embeddedt.embeddium.gui.frame.tab.Tab;
-*///?}
 
 import me.jellysquid.mods.sodium.client.gui.widgets.AbstractWidget;
 import me.jellysquid.mods.sodium.client.gui.widgets.FlatButtonWidget;
@@ -48,28 +31,21 @@ public class SodiumOptionsTabFrame extends AbstractFrame {
     private final Dim2i frameSection;
     private final Multimap<String, Tab<?>> tabs;
     private final Runnable onSetTab;
-    private final AtomicReference<Component> tabSectionSelectedTab;
+    private final AtomicReference<Object> tabSectionSelectedTab;
     private final AtomicReference<Integer> tabSectionScrollBarOffset;
     private Tab<?> selectedTab;
     private String selectedHeader;
-//? fabric {
     private  me.flashyreese.mods.reeses_sodium_options.client.gui.frame.AbstractFrame  selectedFrame;
-//?}
-//? forge {
-    /*private  AbstractFrame  selectedFrame;
-*///?}
     private Dim2i tabSectionInner;
     private ScrollableFrame sidebarFrame;
 
-    private FlatButtonWidget.Style style = getStyle();
-
-    public SodiumOptionsTabFrame(Dim2i dim, boolean renderOutline, Multimap<String, Tab<?>> tabs, Runnable onSetTab, AtomicReference<Component> tabSectionSelectedTab, AtomicReference<Integer> tabSectionScrollBarOffset) {
+    public SodiumOptionsTabFrame(Dim2i dim, boolean renderOutline, Multimap<String, Tab<?>> tabs, Runnable onSetTab, AtomicReference<Object> tabSectionSelectedTab, AtomicReference<Integer> tabSectionScrollBarOffset) {
         super(dim, renderOutline);
         this.tabs = ImmutableListMultimap.copyOf(tabs);
 
         Optional<Integer> result = Stream.concat(
-                tabs.keys().stream().map(id -> this.getStringWidth(TabHeaderWidget.getLabel(id, true)) + 10),
-                tabs.values().stream().map(tab -> this.getStringWidth(tab.title()) + TAB_OPTION_INDENT)
+                tabs.keys().stream().map(id -> this.font.width(TabHeaderWidget.getLabel(id, true)) + 10),
+                tabs.values().stream().map(tab -> this.font.width(tab.getTitle()) + TAB_OPTION_INDENT)
         ).max(Integer::compareTo);
 
         this.tabSection = new Dim2i(this.dim.x(), this.dim.y(), result.map(integer -> integer + (24)).orElseGet(() -> (int) (this.dim.width() * 0.35D)), this.dim.height());
@@ -80,7 +56,7 @@ public class SodiumOptionsTabFrame extends AbstractFrame {
         this.tabSectionScrollBarOffset = tabSectionScrollBarOffset;
 
         if (this.tabSectionSelectedTab.get() != null) {
-            this.selectedTab = this.tabs.values().stream().filter(tab -> tab.title().getString().equals(this.tabSectionSelectedTab.get().getString())).findAny().orElse(null);
+            this.selectedTab = this.tabs.values().stream().filter(tab -> tabKey(tab.getTitle()).equals(this.tabSectionSelectedTab.get())).findAny().orElse(null);
         }
 
         this.buildFrame();
@@ -88,6 +64,25 @@ public class SodiumOptionsTabFrame extends AbstractFrame {
         // Let's build each frame, future note for anyone: do not move this line.
         this.tabs.values().stream().filter(tab -> this.selectedTab != tab).forEach(tab -> tab.getFrameFunction().apply(this.frameSection));
     }
+
+    /** How Reese's screen remembers the open tab: by its title, a plain string on 1.16.5. */
+    public static Object tabKey(Component title) {
+        //? if >=1.17 {
+        return title;
+        //?} else {
+        /*return title.getString();
+        *///?}
+    }
+
+    //? if >=1.17 {
+    private static Component label(Component title) {
+        return title;
+    }
+    //?} else {
+    /*private static String label(Component title) {
+        return title.getString();
+    }
+    *///?}
 
     public static Builder createBuilder() {
         return new Builder();
@@ -110,7 +105,7 @@ public class SodiumOptionsTabFrame extends AbstractFrame {
         }
 
         this.selectedTab = tab;
-        this.tabSectionSelectedTab.set(this.selectedTab.title());
+        this.tabSectionSelectedTab.set(tabKey(this.selectedTab.getTitle()));
         if (this.onSetTab != null) {
             this.onSetTab.run();
         }
@@ -141,25 +136,15 @@ public class SodiumOptionsTabFrame extends AbstractFrame {
             for (var modEntry : tabs.asMap().entrySet()) {
                 // Add a "button" as the header
                 var extraHeight = modEntry.getKey().equals("sodium") || modEntry.getKey().equals("embeddium") ? 0 : 4;
-//? fabric {
-                Dim2i modHeaderDim = withParentOffset(new Dim2i(0, offsetY + extraHeight, width, height),  (Point2i) (Object)  tabSection);
-//?}
-//? forge {
-                /*Dim2i modHeaderDim = withParentOffset(new Dim2i(0, offsetY + extraHeight, width, height),  tabSection);
-*///?}
+                Dim2i modHeaderDim = withParentOffset(new Dim2i(0, offsetY + extraHeight, width, height),  tabSection);
                 offsetY += height + extraHeight;
 
                 var firstTab = modEntry.getValue().stream().findFirst().orElse(null);
                 TabHeaderWidget headerButton = new TabHeaderWidget(modHeaderDim, modEntry.getKey(), () -> {
                     if (modEntry.getKey().equals("iris") || modEntry.getKey().equals("oculus")) {
 
-//? fabric {
                         Object patt0$temp = IrisCompat.getIrisShaderPacksScreen(Minecraft.getInstance().screen);
                         if (patt0$temp instanceof Screen screen) {
-//?}
-//? forge {
-                        /*if(ShaderModBridge.openShaderScreen(Minecraft.getInstance().screen) instanceof Screen screen) {
-*///?}
                             Minecraft.getInstance().setScreen(screen);
                         }
 
@@ -168,12 +153,6 @@ public class SodiumOptionsTabFrame extends AbstractFrame {
                     SodiumOptionsTabFrame.this.setHeader(modEntry.getKey(), firstTab);
                 });
 
-//? fabric {
-                ( (FlatButtonWidgetExtended)  headerButton).setLeftAligned(true);
-//?}
-//? forge {
-                /*( headerButton).setLeftAligned(true);
-*///?}
 
                 this.children.add(headerButton);
 
@@ -187,29 +166,18 @@ public class SodiumOptionsTabFrame extends AbstractFrame {
 
                 for (Tab<?> tab : modEntry.getValue()) {
 
-                    if ((modEntry.getKey().equals("sodium") || modEntry.getKey().equals("embeddium")) && Objects.equals(tab.title().getString(), "Shader Packs..."))
+                    if ((modEntry.getKey().equals("sodium") || modEntry.getKey().equals("embeddium")) && Objects.equals(tab.getTitle().getString(), "Shader Packs..."))
                         continue;
 
                     // Add the button for the mod itself
-//? fabric {
-                    Dim2i tabDim = withParentOffset(new Dim2i(0, offsetY, width, height),  (Point2i) (Object)  tabSection);
-//?}
-//? forge {
-                    /*Dim2i tabDim = withParentOffset(new Dim2i(0, offsetY, width, height),  tabSection);
-*///?}
+                    Dim2i tabDim = withParentOffset(new Dim2i(0, offsetY, width, height),  tabSection);
 
-                    FlatButtonWidget button = new FlatButtonWidget(tabDim, tab.title(), () -> {
+                    FlatButtonWidget button = new FlatButtonWidget(tabDim, label(tab.getTitle()), () -> {
                         SodiumOptionsTabFrame.this.setTab(tab);
                     });
 
-                    button.setStyle(style);
                     button.setSelected(SodiumOptionsTabFrame.this.selectedTab == tab);
-//? fabric {
-                    ( (FlatButtonWidgetExtended)  button).setLeftAligned(true);
-//?}
-//? forge {
-                    /*( button).setLeftAligned(true);
-*///?}
+                    ((FlatButtonWidgetExtended) button).setLeftAligned(true);
                     this.children.add(button);
 
                     offsetY += height;
@@ -218,24 +186,8 @@ public class SodiumOptionsTabFrame extends AbstractFrame {
         }
     }
 
-    public static FlatButtonWidget.Style getStyle() {
-        FlatButtonWidget.Style style = new FlatButtonWidget.Style();
-        style.bgHovered = -536870912;
-        style.bgDefault = ColorARGB.pack(0, 0, 0, 85);
-        style.bgDisabled = 1610612736;
-        style.textDefault = -1;
-        style.textDisabled = -1862270977;
-        return style;
-    }
-
-//? fabric {
-    public Dim2i withParentOffset(Dim2i ths, Point2i parent) {
-        return new Dim2i(parent.getX() + ths.x(), parent.getY() + ths.y(), ths.width(), ths.height());
-//?}
-//? forge {
-    /*public Dim2i withParentOffset(Dim2i ths, Dim2i parent) {
+    public Dim2i withParentOffset(Dim2i ths, Dim2i parent) {
         return new Dim2i(parent.x() + ths.x(), parent.y() + ths.y(), ths.width(), ths.height());
-*///?}
     }
 
     @Override
@@ -262,7 +214,7 @@ public class SodiumOptionsTabFrame extends AbstractFrame {
                 continue;
 
             var size = modEntry.getValue().size();
-            if ((modEntry.getKey().equals("sodium") || modEntry.getKey().equals("embeddium")) && modEntry.getValue().stream().anyMatch(tab -> Objects.equals(tab.title().getString(), "Shader Packs...")))
+            if ((modEntry.getKey().equals("sodium") || modEntry.getKey().equals("embeddium")) && modEntry.getValue().stream().anyMatch(tab -> Objects.equals(tab.getTitle().getString(), "Shader Packs...")))
                 size -= 1;
 
             tabSectionY += 22 + size * 18;
@@ -286,12 +238,7 @@ public class SodiumOptionsTabFrame extends AbstractFrame {
         if (this.selectedTab == null)
             return;
 
-//? fabric {
          me.flashyreese.mods.reeses_sodium_options.client.gui.frame.AbstractFrame  frame = this.selectedTab.getFrameFunction().apply(this.frameSection);
-//?}
-//? forge {
-         /*AbstractFrame  frame = this.selectedTab.getFrameFunction().apply(this.frameSection);
-*///?}
         if (frame != null) {
             this.selectedFrame = frame;
             frame.buildFrame();
@@ -300,7 +247,7 @@ public class SodiumOptionsTabFrame extends AbstractFrame {
     }
 
     @Override
-    public void render(GuiGraphics drawContext, int mouseX, int mouseY, float delta) {
+    public void render(PoseStack drawContext, int mouseX, int mouseY, float delta) {
         for (AbstractWidget widget : this.children) {
             if (widget != this.selectedFrame) {
                 widget.render(drawContext, mouseX, mouseY, delta);
@@ -336,7 +283,7 @@ public class SodiumOptionsTabFrame extends AbstractFrame {
         private Dim2i dim;
         private boolean renderOutline;
         private Runnable onSetTab;
-        private AtomicReference<Component> tabSectionSelectedTab = new AtomicReference<>(null);
+        private AtomicReference<Object> tabSectionSelectedTab = new AtomicReference<>(null);
         private AtomicReference<Integer> tabSectionScrollBarOffset = new AtomicReference<>(0);
 
         public Builder setDimension(Dim2i dim) {
@@ -359,7 +306,7 @@ public class SodiumOptionsTabFrame extends AbstractFrame {
             return this;
         }
 
-        public Builder setTabSectionSelectedTab(AtomicReference<Component> tabSectionSelectedTab) {
+        public Builder setTabSectionSelectedTab(AtomicReference<Object> tabSectionSelectedTab) {
             this.tabSectionSelectedTab = tabSectionSelectedTab;
             return this;
         }
@@ -376,3 +323,4 @@ public class SodiumOptionsTabFrame extends AbstractFrame {
         }
     }
 }
+//?}

@@ -1,29 +1,30 @@
 package toni.sodiumoptionsapi.mixin.sodium;
 
 import com.google.common.collect.ImmutableList;
+import java.util.ArrayList;
+import java.util.List;
+import me.jellysquid.mods.sodium.client.gui.options.Option;
+import me.jellysquid.mods.sodium.client.gui.options.OptionGroup;
+import me.jellysquid.mods.sodium.client.gui.options.OptionPage;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
-import org.spongepowered.asm.mixin.*;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Mutable;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import toni.sodiumoptionsapi.SodiumOptionsAPI;
 import toni.sodiumoptionsapi.api.OptionIdentifier;
 import toni.sodiumoptionsapi.api.OptionPageConstruction;
+import toni.sodiumoptionsapi.impl.legacy.OldOptions;
 import toni.sodiumoptionsapi.util.IOptionGroupIdAccessor;
 import toni.sodiumoptionsapi.util.OptionIdGenerator;
+import toni.sodiumoptionsapi.util.Texts;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import me.jellysquid.mods.sodium.client.gui.options.OptionGroup;
-import me.jellysquid.mods.sodium.client.gui.options.OptionPage;
-
-@Mixin(OptionPage.class)
+@Mixin(value = OptionPage.class, remap = false)
 public class OptionPageMixin implements IOptionGroupIdAccessor {
     @Unique
 //? fabric {
@@ -38,31 +39,24 @@ public class OptionPageMixin implements IOptionGroupIdAccessor {
 
     @Mutable
     @Shadow @Final private ImmutableList<OptionGroup> groups;
-    @Shadow @Final private Component name;
+    @Mutable
+    @Shadow @Final private ImmutableList<Option<?>> options;
 
-//? fabric {
-    @Inject(method = "<init>", at = @At(value = "INVOKE", target = "Lcom/google/common/collect/ImmutableList;builder()Lcom/google/common/collect/ImmutableList$Builder;"))
-    public void onInit(Component name, ImmutableList<OptionGroup> groups, CallbackInfo ci) {
-        this.groups = sodiumOptionsAPI$collectExtraGroups(groups);
-//?}
-//? forge {
-    /*@Inject(method = "<init>(Lorg/embeddedt/embeddium/client/gui/options/OptionIdentifier;Lnet/minecraft/network/chat/Component;Lcom/google/common/collect/ImmutableList;)V", at = @At(value = "RETURN"))
-    public void onInit(org.embeddedt.embeddium.client.gui.options.OptionIdentifier id, Component name, ImmutableList groups, CallbackInfo ci) {
-        // Embeddium's own pages, and those of mods that use its API, come with an id
-        if (id != null && !id.equals(OptionPage.DEFAULT_ID)) {
-            sodiumOptionsAPI$id = OptionIdentifier.create(id.getModId(), id.getPath());
-            return;
-        }
-*///?}
+    // Embeddium 1.16.5 has two constructors, and one calls the other
+    @Inject(method = "<init>*", at = @At("RETURN"))
+    private void sodium_options_api$onInit(CallbackInfo ci) {
+        if (sodiumOptionsAPI$id != null) return;
+        Component name = OldOptions.name((OptionPage) (Object) this);
         sodiumOptionsAPI$id = sodiumOptionsAPI$tryMakeId(name);
-    }
 
-    @Unique
-    private ImmutableList<OptionGroup> sodiumOptionsAPI$collectExtraGroups(ImmutableList<OptionGroup> groups) {
         List<OptionGroup> extraGroups = new ArrayList<>();
-        OptionPageConstruction.EVENT.invoker().onPageConstruction(this.sodiumOptionsAPI$id, this.name, extraGroups);
-
-        return extraGroups.isEmpty() ? groups : ImmutableList.<OptionGroup>builder().addAll(groups).addAll(extraGroups).build();
+        OptionPageConstruction.EVENT.invoker().onPageConstruction(sodiumOptionsAPI$id, name, extraGroups);
+        if (extraGroups.isEmpty()) return;
+        this.groups = ImmutableList.<OptionGroup>builder().addAll(this.groups).addAll(extraGroups).build();
+        // what the old screens apply and undo
+        ImmutableList.Builder<Option<?>> all = ImmutableList.builder();
+        for (OptionGroup group : this.groups) all.addAll(group.getOptions());
+        this.options = all.build();
     }
 
     @Override
@@ -84,18 +78,7 @@ public class OptionPageMixin implements IOptionGroupIdAccessor {
 
     @Unique
     private static OptionIdentifier<Void> sodiumOptionsAPI$tryMakeId(Component name) {
-        OptionIdentifier<Void> id;
-        if(name.getContents() instanceof TranslatableContents translatableContents) {
-            String key = translatableContents.getKey();
-            if(name.getSiblings().isEmpty()) {
-                // Detect our own tabs
-                id = OptionIdGenerator.generateId(key);
-            } else {
-                id = OptionIdGenerator.generateId(key);
-            }
-        } else {
-            id = OptionIdGenerator.generateId(name.getString());
-        }
+        OptionIdentifier<Void> id = OptionIdGenerator.generateId(Texts.keyOrText(name));
         if(id != null) {
             SodiumOptionsAPI.LOGGER.debug("Guessed ID for legacy OptionPage: '{}': {}", name.getString(), id);
             return id;

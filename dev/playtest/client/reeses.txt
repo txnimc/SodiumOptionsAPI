@@ -1,0 +1,29 @@
+# The tab screen in Reese's Sodium Options, Fabric only. Needs Reese's (maven.modrinth:reeses-sodium-options, see
+# deps.compile_mods) in deps.dev_mods_client of the target while it runs.
+hud off
+wait 40
+java window 1280,720,3
+wait 10
+java options_reset
+java options_open
+wait 10
+screen replaced ConfigScreen
+close
+java new_screen false
+java options_open
+wait 10
+screen old_screen SodiumVideoOptionsScreen
+shot 1_tab
+java pointer 60,120
+java wheel -2
+wait 5
+shot 2_scrolled
+java click 60,60
+wait 5
+shot 3_clicked
+java window 960,540,3
+wait 10
+shot 4_small
+close
+java new_screen true
+logged director_ran /\[playtest\] finished/

@@ -1,29 +1,23 @@
 package toni.sodiumoptionsapi.gui;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.ComponentPath;
-import toni.sodiumoptionsapi.legacy.GuiGraphics;
-import net.minecraft.client.gui.components.Renderable;
-import net.minecraft.client.gui.components.events.ContainerEventHandler;
-import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.gui.navigation.FocusNavigationEvent;
-import net.minecraft.client.gui.navigation.ScreenRectangle;
-import org.jetbrains.annotations.Nullable;
-
+//? fabric {
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
-
 import me.jellysquid.mods.sodium.client.gui.options.control.ControlElement;
 import me.jellysquid.mods.sodium.client.gui.widgets.AbstractWidget;
 import me.jellysquid.mods.sodium.client.util.Dim2i;
+import net.minecraft.client.gui.components.Widget;
+import net.minecraft.client.gui.components.events.ContainerEventHandler;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import org.jetbrains.annotations.Nullable;
+import toni.sodiumoptionsapi.legacy.GuiGraphics;
 
 public abstract class AbstractFrame extends AbstractWidget implements ContainerEventHandler {
     protected Dim2i dim;
     protected final List<AbstractWidget> children = new ArrayList<>();
-    protected final List<Renderable> drawable = new ArrayList<>();
+    protected final List<Widget> drawable = new ArrayList<>();
     protected final List<ControlElement<?>> controlElements = new ArrayList<>();
     protected boolean renderOutline;
     private GuiEventListener focused;
@@ -36,36 +30,21 @@ public abstract class AbstractFrame extends AbstractWidget implements ContainerE
     }
 
     public void buildFrame() {
-        for (GuiEventListener element : this.children) {
-            if (element instanceof AbstractFrame) {
-                this.controlElements.addAll(((AbstractFrame) element).controlElements);
-            }
-            if (element instanceof ControlElement<?>) {
-                this.controlElements.add((ControlElement<?>) element);
-            }
-            if (element instanceof Renderable) {
-                this.drawable.add((Renderable) element);
-            }
+        for (AbstractWidget element : this.children) {
+            if (element instanceof AbstractFrame frame) this.controlElements.addAll(frame.controlElements);
+            if (element instanceof ControlElement<?> control) this.controlElements.add(control);
+            this.drawable.add(element);
         }
+    }
+
+    protected void drawOutline(PoseStack pose) {
+        if (this.renderOutline) new GuiGraphics(pose).renderOutline(this.dim.x(), this.dim.y(), this.dim.width(), this.dim.height(), 0xFFAAAAAA);
     }
 
     @Override
-    public void render(GuiGraphics drawContext, int mouseX, int mouseY, float delta) {
-        if (this.renderOutline) {
-            this.drawBorder(drawContext, this.dim.x(), this.dim.y(), this.dim.getLimitX(), this.dim.getLimitY(), 0xFFAAAAAA);
-        }
-        for (Renderable drawable : this.drawable) {
-            drawable.render(drawContext, mouseX, mouseY, delta);
-        }
-    }
-
-    @Deprecated
-    public void applyScissor(int x, int y, int width, int height, Runnable action) {
-        double scale = Minecraft.getInstance().getWindow().getGuiScale();
-        RenderSystem.enableScissor((int) (x * scale), (int) (Minecraft.getInstance().getWindow().getHeight() - (y + height) * scale),
-                (int) (width * scale), (int) (height * scale));
-        action.run();
-        RenderSystem.disableScissor();
+    public void render(PoseStack pose, int mouseX, int mouseY, float delta) {
+        this.drawOutline(pose);
+        for (Widget widget : this.drawable) widget.render(pose, mouseX, mouseY, delta);
     }
 
     public void registerFocusListener(Consumer<GuiEventListener> focusListener) {
@@ -91,9 +70,7 @@ public abstract class AbstractFrame extends AbstractWidget implements ContainerE
     @Override
     public void setFocused(@Nullable GuiEventListener focused) {
         this.focused = focused;
-        if (this.focusListener != null) {
-            this.focusListener.accept(focused);
-        }
+        if (this.focusListener != null) this.focusListener.accept(focused);
     }
 
     @Override
@@ -106,17 +83,8 @@ public abstract class AbstractFrame extends AbstractWidget implements ContainerE
         return this.dim.containsCursor(mouseX, mouseY);
     }
 
-    @Override
-    public @Nullable ComponentPath nextFocusPath(FocusNavigationEvent navigation) {
-        return ContainerEventHandler.super.nextFocusPath(navigation);
-    }
-
-    @Override
-    public ScreenRectangle getRectangle() {
-        return new ScreenRectangle(this.dim.x(), this.dim.y(), this.dim.width(), this.dim.height());
-    }
-
     public Dim2i getDimensions() {
         return this.dim;
     }
 }
+//?}

@@ -11,19 +11,20 @@ import me.jellysquid.mods.sodium.client.gui.options.Option;
 import me.jellysquid.mods.sodium.client.gui.options.OptionGroup;
 import me.jellysquid.mods.sodium.client.gui.options.OptionPage;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.contents.TranslatableContents;
 import toni.sodiumoptionsapi.api.options.ExternalButtonOptionBuilder;
 import toni.sodiumoptionsapi.api.options.ModOptionsBuilder;
 import toni.sodiumoptionsapi.api.options.OptionBuilder;
 import toni.sodiumoptionsapi.api.options.OptionGroupBuilder;
 import toni.sodiumoptionsapi.impl.legacy.LegacyOptionsBridge;
+import toni.sodiumoptionsapi.impl.legacy.OldOptions;
 import toni.sodiumoptionsapi.platform.Platform;
 import toni.sodiumoptionsapi.util.IOptionGroupIdAccessor;
 import toni.sodiumoptionsapi.util.OptionIdGenerator;
+import toni.sodiumoptionsapi.util.Texts;
 
 /**
  * What the screen shows: mods, their pages, the pages' groups and the rows in them. Built from the option pages of
- * Sodium 0.5 / Embeddium, whoever made them; pages registered through SodiumOptions also get what those pages can't
+ * Sodium 0.4 / 0.2 / Embeddium, whoever made them; pages registered through SodiumOptions also get what those pages can't
  * hold (group names, buttons, live enabled states and tooltips).
  */
 final class ConfigModel {
@@ -46,7 +47,7 @@ final class ConfigModel {
         Map<String, ModOptionsBuilder> registered = new LinkedHashMap<>();
         byMod.put("", new ArrayList<>());
         for (OptionPage page : pages) {
-            if (ShaderScreen.isShaderPage(page.getName())) continue;
+            if (ShaderScreen.isShaderPage(OldOptions.name(page))) continue;
             String modId = ((IOptionGroupIdAccessor) page).sodiumOptionsAPI$getId().getModId();
             LegacyOptionsBridge.PageInfo info = LegacyOptionsBridge.info(page);
             if (info != null) {
@@ -55,7 +56,7 @@ final class ConfigModel {
             }
             if (ModDetails.isSodium(modId)) modId = owner(page);
             List<Group> groups = info != null ? groups(page, info) : groups(page);
-            if (!groups.isEmpty()) byMod.computeIfAbsent(modId, id -> new ArrayList<>()).add(new Page(page.getName(), groups, null));
+            if (!groups.isEmpty()) byMod.computeIfAbsent(modId, id -> new ArrayList<>()).add(new Page(OldOptions.name(page), groups, null));
         }
         String shaders = ShaderScreen.modId();
         if (shaders != null) {
@@ -72,15 +73,16 @@ final class ConfigModel {
      * the page's name starts with the mod's id, or the first option is stored by a class of the mod. "" for Sodium.
      */
     private static String owner(OptionPage page) {
-        String byPage = ownerByKey(page.getName());
+        String byPage = ownerByKey(OldOptions.name(page));
         if (!byPage.isEmpty() || page.getOptions().isEmpty()) return byPage;
         String byStorage = OptionIdGenerator.ownerOf(page.getOptions().get(0).getStorage().getClass());
         return byStorage == null || ModDetails.isSodium(byStorage) ? "" : byStorage;
     }
 
     private static String ownerByKey(Component name) {
-        if (!(name.getContents() instanceof TranslatableContents text)) return "";
-        String id = text.getKey().split("\\.", 2)[0];
+        String key = Texts.key(name);
+        if (key == null) return "";
+        String id = key.split("\\.", 2)[0];
         return !ModDetails.isSodium(id) && Platform.get().isModLoaded(id) ? id : "";
     }
 

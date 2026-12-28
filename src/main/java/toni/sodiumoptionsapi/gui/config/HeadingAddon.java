@@ -1,11 +1,11 @@
 package toni.sodiumoptionsapi.gui.config;
 
 import java.util.function.IntSupplier;
-import net.minecraft.client.gui.components.Renderable;
+import net.minecraft.client.gui.components.Widget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 
 /**
- * Lets another mod add to a mod's heading in the 1.20.1 settings screen and to the room right under it (Sodium Config
+ * Lets another mod add to a mod's heading in the settings screen and to the room right under it (Sodium Config
  * Presets puts its preset buttons there). Register with {@link ConfigScreens#addHeadingAddon}.
  */
 public interface HeadingAddon {
@@ -27,7 +27,7 @@ public interface HeadingAddon {
      * Drawn after the list (with the list's clipping on), and offered clicks inside the list before its rows. The list
      * leaves {@link #height()} of room right under the heading.
      */
-    interface Part extends Renderable, GuiEventListener {
+    interface Part extends Widget, GuiEventListener {
         int height();
     }
 }

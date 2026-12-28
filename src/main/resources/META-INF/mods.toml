@@ -20,3 +20,10 @@ mandatory = true
 versionRange = "[${mc},${mc_next})"
 ordering = "NONE"
 side = "BOTH"
+
+[[dependencies.${id}]]
+modId = "embeddium"
+mandatory = true
+versionRange = "[0.3.18,)"
+ordering = "AFTER"
+side = "CLIENT"

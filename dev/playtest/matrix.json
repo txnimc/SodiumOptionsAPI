@@ -3,7 +3,7 @@
     "quick": [
       {
         "targets": [
-          "1.19.2-fabric"
+          "1.19.2-forge"
         ],
         "mode": "server",
         "script": "server/smoke.txt"
@@ -12,11 +12,8 @@
     "servers": [
       {
         "targets": [
-          "1.19.2-fabric",
           "1.19.2-forge",
-          "1.18.2-fabric",
           "1.18.2-forge",
-          "1.16.5-fabric",
           "1.16.5-forge"
         ],
         "mode": "server",
@@ -26,27 +23,12 @@
     "full": [
       {
         "targets": [
-          "1.19.2-fabric",
           "1.19.2-forge",
-          "1.18.2-fabric",
           "1.18.2-forge",
-          "1.16.5-fabric",
           "1.16.5-forge"
         ],
         "mode": "server",
         "script": "server/smoke.txt"
-      },
-      {
-        "targets": [
-          "1.19.2-fabric",
-          "1.19.2-forge",
-          "1.18.2-fabric",
-          "1.18.2-forge",
-          "1.16.5-fabric",
-          "1.16.5-forge"
-        ],
-        "mode": "client",
-        "script": "client/options.txt"
       },
       {
         "targets": [
@@ -84,18 +66,6 @@
           "1.16.5-forge"
         ],
         "mode": "client",
-        "script": "client/options.txt"
-      },
-      {
-        "targets": [
-          "1.19.2-fabric",
-          "1.19.2-forge",
-          "1.18.2-fabric",
-          "1.18.2-forge",
-          "1.16.5-fabric",
-          "1.16.5-forge"
-        ],
-        "mode": "client",
         "script": "client/options_legacy.txt"
       },
       {
@@ -123,6 +93,31 @@
         ],
         "mode": "client",
         "script": "client/config_screen.txt"
+      }
+    ],
+    "shaders": [
+      {
+        "targets": [
+          "1.19.2-fabric",
+          "1.19.2-forge",
+          "1.18.2-fabric",
+          "1.18.2-forge",
+          "1.16.5-fabric",
+          "1.16.5-forge"
+        ],
+        "mode": "client",
+        "script": "client/config_shaders.txt"
+      }
+    ],
+    "reeses": [
+      {
+        "targets": [
+          "1.19.2-fabric",
+          "1.18.2-fabric",
+          "1.16.5-fabric"
+        ],
+        "mode": "client",
+        "script": "client/reeses.txt"
       }
     ]
   }

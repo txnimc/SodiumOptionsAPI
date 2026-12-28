@@ -10,5 +10,9 @@
   {"regex": "(?<![\\w.])(net\\.minecraft\\.network\\.chat\\.)?Component\\.literal\\(", "to": "new net.minecraft.network.chat.TextComponent(", "when": "<1.19"},
   {"regex": "(?<![\\w.])(net\\.minecraft\\.network\\.chat\\.)?Component\\.translatable\\(", "to": "new net.minecraft.network.chat.TranslatableComponent(", "when": "<1.19"},
   {"from": "net.minecraft.core.registries.BuiltInRegistries", "to": "net.minecraft.core.Registry", "when": "<1.19.3"},
-  {"regex": "\\bBuiltInRegistries\\.", "to": "Registry.", "when": "<1.19.3"}
+  {"regex": "\\bBuiltInRegistries\\.", "to": "Registry.", "when": "<1.19.3"},
+  {"from": ".x()", "to": ".getOriginX()", "when": "<1.17", "files": "^(AbstractFrame|ScrollableFrame|SodiumOptionsTabFrame|TabHeaderWidget|ReesesVideoOptionsScreenMixin)\\.java$"},
+  {"from": ".y()", "to": ".getOriginY()", "when": "<1.17", "files": "^(AbstractFrame|ScrollableFrame|SodiumOptionsTabFrame|TabHeaderWidget|ReesesVideoOptionsScreenMixin)\\.java$"},
+  {"from": ".width()", "to": ".getWidth()", "when": "<1.17", "files": "^(AbstractFrame|ScrollableFrame|SodiumOptionsTabFrame|TabHeaderWidget|ReesesVideoOptionsScreenMixin)\\.java$"},
+  {"from": ".height()", "to": ".getHeight()", "when": "<1.17", "files": "^(AbstractFrame|ScrollableFrame|SodiumOptionsTabFrame|TabHeaderWidget|ReesesVideoOptionsScreenMixin)\\.java$"}
 ]
