@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.2
+
+- Added 26.2 and 26.3 versions
+
 ## 2.2.1
 
 - The settings list on 1.20.1 gets wider on large screens and small GUI scales
